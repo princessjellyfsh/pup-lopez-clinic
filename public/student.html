@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - PUP Lopez Clinic</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { display: flex; min-height: 100vh; background: #f4f6f9; margin: 0; }
+        .sidebar { width: 240px; background: #800000; color: white; display: flex; flex-direction: column; justify-content: space-between; padding: 1.5rem 1rem; flex-shrink: 0; }
+        .sidebar-brand { font-size: 1.15rem; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 1rem; margin-bottom: 1rem; }
+        .sidebar-brand small { display: block; font-size: 0.8rem; color: #ffd700; margin-top: 0.2rem; }
+        .nav-links { display: flex; flex-direction: column; gap: 0.5rem; }
+        .nav-btn { background: transparent; color: rgba(255,255,255,0.85); border: none; padding: 0.75rem 1rem; text-align: left; border-radius: 6px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+        .nav-btn:hover, .nav-btn.active { background: rgba(255,255,255,0.18); color: white; }
+        .sidebar-footer { border-top: 1px solid rgba(255,255,255,0.2); padding-top: 1rem; font-size: 0.88rem; }
+        .btn-logout { width: 100%; margin-top: 0.75rem; padding: 0.6rem; background: white; color: #800000; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        .main-content { flex: 1; padding: 2rem; overflow-y: auto; }
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .page-header h1 { color: #222; font-size: 1.6rem; margin: 0; }
+        .card { background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 1.5rem; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-box { background: white; padding: 1.25rem; border-radius: 8px; border-left: 5px solid #800000; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .stat-box h3 { font-size: 0.85rem; color: #666; margin-bottom: 0.4rem; }
+        .stat-box .num { font-size: 1.5rem; font-weight: bold; color: #800000; }
+
+        select, textarea { padding: 0.7rem; border: 1px solid #ccc; border-radius: 4px; width: 100%; font-size: 0.95rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 0.7rem; border-bottom: 1px solid #eee; text-align: left; }
+        th { background: #f8f9fa; color: #333; }
+        .btn-primary { background: #800000; color: white; border: none; padding: 0.65rem 1rem; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .btn-sm { padding: 0.35rem 0.65rem; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; color: white; font-size: 0.8rem; }
+        .btn-red { background: #dc3545; }
+        .alert-banner { background: #fff3cd; border-left: 5px solid #ffc107; padding: 1rem; border-radius: 4px; color: #856404; font-weight: bold; margin-bottom: 1.5rem; }
+
+        /* Calendar & Time Slots */
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+        .cal-day-name { text-align: center; font-weight: bold; font-size: 0.8rem; color: #666; padding-bottom: 0.4rem; }
+        .cal-cell { min-height: 75px; border: 1px solid #e0e0e0; border-radius: 6px; padding: 6px; display: flex; flex-direction: column; justify-content: space-between; }
+        .cal-cell.empty { background: transparent; border-color: transparent; }
+        .cal-cell.disabled { background: #eeeeee; color: #999999; cursor: not-allowed; }
+        .cal-cell.available { background: #e8f5e9; border-color: #28a745; cursor: pointer; }
+        .cal-cell.available:hover { background: #c8e6c9; }
+        .cal-cell.selected { border: 2px solid #800000; background: #fdf2f2; }
+        .cal-num { font-weight: bold; font-size: 0.85rem; }
+        .cal-tag { font-size: 0.68rem; font-weight: 600; padding: 2px 4px; border-radius: 3px; }
+
+        /* Time Slot Buttons */
+        .slots-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; margin: 0.5rem 0; }
+        .slot-btn { padding: 0.55rem; border: 1px solid #28a745; background: #e8f5e9; color: #155724; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.85rem; }
+        .slot-btn.active { background: #800000; color: white; border-color: #800000; }
+        .slot-btn.taken { background: #eeeeee; color: #999; border-color: #ccc; cursor: not-allowed; }
+
+        /* Sub-tabs for My Appointments */
+        .sub-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .sub-tab-btn { padding: 0.5rem 1rem; border: 1px solid #ccc; background: #eee; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        .sub-tab-btn.active { background: #800000; color: white; border-color: #800000; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div>
+            <div class="sidebar-brand">PUP Lopez Clinic<small>Student Health Portal</small></div>
+            <nav class="nav-links">
+                <button class="nav-btn active" data-target="sec-overview">Overview</button>
+                <button class="nav-btn" data-target="sec-book">Book Appointments</button>
+                <button class="nav-btn" data-target="sec-my-appts">My Appointments</button>
+                <button class="nav-btn" data-target="sec-health">My Health Records</button>
+            </nav>
+        </div>
+        <div class="sidebar-footer">
+            <strong id="studentNameLabel">Student Name</strong><br>
+            <span style="color:#ffd700;">Student</span>
+            <button id="logoutBtn" class="btn-logout">Logout</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div id="cleaningReminder" class="alert-banner hidden"></div>
+
+        <!-- Screen 1: Actionable Overview -->
+        <section id="sec-overview">
+            <div class="page-header">
+                <h1>Welcome, <span id="welcomeName">PUPian</span>!</h1>
+                <div style="display:flex; gap:0.5rem;">
+                    <button class="btn-primary" onclick="switchTab('sec-book')">+ Book Appointment</button>
+                    <button class="btn-primary" style="background:#333;" onclick="switchTab('sec-health')">View Health Records</button>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-box"><h3>Upcoming Appointments</h3><div class="num" id="stuStatUpcoming">0</div></div>
+                <div class="stat-box"><h3>Completed Visits</h3><div class="num" id="stuStatCompleted">0</div></div>
+                <div class="stat-box"><h3>Next Scheduled Visit</h3><div class="num" id="stuStatNextDate" style="font-size:1.15rem;">None</div></div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h2 style="color:#800000; margin-bottom:0.8rem;">Upcoming Appointments</h2>
+                    <table>
+                        <thead><tr><th>Date & Time</th><th>Service</th><th>Status</th></tr></thead>
+                        <tbody id="overviewApptBody"></tbody>
+                    </table>
+                </div>
+                <div class="card">
+                    <h2 style="color:#800000; margin-bottom:0.8rem;">Recent Clinic Visits</h2>
+                    <table>
+                        <thead><tr><th>Date</th><th>Department</th><th>Procedure / Summary</th></tr></thead>
+                        <tbody id="overviewVisitsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+                <!-- Screen 2: Calendar-Based Booking & Time Slots -->
+        <section id="sec-book" class="hidden">
+            <div class="page-header"><h1>Book Clinic Appointment</h1></div>
+            <div class="grid-2" style="grid-template-columns: 1.4fr 1fr;">
+                <div class="card">
+                    <div class="cal-header">
+                        <button class="btn-sm" style="background:#800000;" id="stuPrevMonthBtn">← Prev</button>
+                        <h2 id="stuCalTitle" style="color:#800000; margin:0;">Month Year</h2>
+                        <button class="btn-sm" style="background:#800000;" id="stuNextMonthBtn">Next →</button>
+                    </div>
+                    <p style="font-size:0.85rem; color:#555; margin-bottom:0.8rem;">
+                        Select a service on the right, then click a <strong>green available date</strong> to view open time slots.
+                    </p>
+                    <div class="cal-grid">
+                        <div class="cal-day-name">SUN</div><div class="cal-day-name">MON</div>
+                        <div class="cal-day-name">TUE</div><div class="cal-day-name">WED</div>
+                        <div class="cal-day-name">THU</div><div class="cal-day-name">FRI</div>
+                        <div class="cal-day-name">SAT</div>
+                    </div>
+                    <div id="stuCalendarGrid" class="cal-grid"></div>
+                </div>
+
+                <div class="card">
+                    <h2 style="color:#800000; margin-bottom:1rem;">Booking Details</h2>
+                                        <form id="bookingForm">
+                        <label style="font-size:0.85rem; font-weight:bold;">Step 1: Select Clinic Staff / Department</label>
+                        <select id="staffSelect" required>
+                            <option value="">-- Choose Nurse (Medical) or Dentist (Dental) --</option>
+                        </select>
+
+                        <label style="font-size:0.85rem; font-weight:bold;">Step 2: Select Specific Service</label>
+                        <select id="serviceType" required disabled>
+                            <option value="">-- Select Clinic Staff First --</option>
+                        </select>
+
+                        <label style="font-size:0.85rem; font-weight:bold;">Step 3: Click an Available Date on Calendar</label>
+                        <input type="text" id="apptDate" placeholder="Click a green date on calendar" readonly required style="background:#f8f9fa; font-weight:bold;">
+
+                        <div id="timeSlotsContainer" class="hidden">
+                            <label style="font-size:0.85rem; font-weight:bold; color:#333;">Step 4: Pick an Open Time Slot (or enter custom class hours):</label>
+                            <div id="timeSlotsGrid" class="slots-grid"></div>
+                        </div>
+
+                        <div style="display:flex; gap:0.5rem;">
+                            <input type="time" id="startTime" required style="flex:1;" title="Start Time">
+                            <input type="time" id="endTime" required style="flex:1;" title="End Time">
+                        </div>
+                        <textarea id="bookingNotes" rows="2" placeholder="Symptoms or class booking details (optional)"></textarea>
+                        <button type="submit" class="btn-submit">Confirm Booking</button>
+                    </form>
+
+                    <p id="bookingMsg" style="margin-top:0.75rem; font-weight:bold;"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 3: My Appointments (Upcoming, Past, Cancelled Tabs) -->
+        <section id="sec-my-appts" class="hidden">
+            <div class="page-header"><h1>My Appointments</h1></div>
+            <div class="card">
+                <div class="sub-tabs">
+                    <button class="sub-tab-btn active" onclick="filterStudentAppts('Upcoming', this)">Upcoming</button>
+                    <button class="sub-tab-btn" onclick="filterStudentAppts('Past', this)">Past</button>
+                    <button class="sub-tab-btn" onclick="filterStudentAppts('Cancelled', this)">Cancelled</button>
+                </div>
+                <table>
+                    <thead><tr><th>Date</th><th>Time</th><th>Service</th><th>Clinic Staff</th><th>Status</th><th>Notes</th><th>Action</th></tr></thead>
+                    <tbody id="apptTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Screen 4: Unified Chronological Health Records + Filters -->
+        <section id="sec-health" class="hidden">
+            <div class="page-header"><h1>My Health Records</h1></div>
+            <div class="card">
+                <div style="display:flex; gap:0.75rem; margin-bottom:1rem;">
+                    <input type="text" id="healthSearchInput" placeholder="Search by procedure, diagnosis, or medication..." style="flex:2;">
+                    <select id="healthDeptFilter" style="flex:1;">
+                        <option value="All">All Records (Medical & Dental)</option>
+                        <option value="Medical">Medical Only</option>
+                        <option value="Dental">Dental Only</option>
+                    </select>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Visit Date</th>
+                            <th>Department</th>
+                            <th>Procedure / Assessment</th>
+                            <th>Clinical Details & Findings</th>
+                            <th>Medication / Follow-Up</th>
+                        </tr>
+                    </thead>
+                    <tbody id="unifiedHealthBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="student.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PUP Lopez Medical & Dental Clinic</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Full-screen Split Layout -->
+    <div class="split-screen">
+        
+        <!-- Left Side: Campus / Clinic Photo Banner -->
+        <div class="left-banner">
+            <div class="banner-overlay">
+                <h2>PUP Lopez, Quezon Branch</h2>
+                <p>Medical & Dental Record Management System</p>
+            </div>
+        </div>
+
+        <!-- Right Side: PUP SIS-Style Role Selector & Forms -->
+        <div class="right-panel">
+            <div class="auth-box">
+                <!-- PUP Logo Placeholder (Replace src with your own pup-logo.png inside public/) -->
+                <div class="logo-circle"></div>
+
+                <h1 id = "greetingTitle">Hi, PUPian!</h1>
+                <p class="subtitle" id="promptText">↓ Please click or tap your destination.</p>
+
+                <!-- STEP 1: Role Selection Buttons (Shown First) -->
+                <div id="roleSelector" class="role-buttons">
+                    <button id="btnStudentRole" class="btn-student">Student</button>
+                    <button id="btnStaffRole" class="btn-staff">Clinic Staff</button>
+                </div>
+
+                <!-- STEP 2: Login Form (Hidden until a role button is clicked) -->
+                <form id="loginForm" class="hidden">
+                    <input type="email" id="loginEmail" placeholder="PUP Email" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button type="submit" class="btn-submit">Log In</button>
+
+                    <!-- Register link (Only shown when Student is selected) -->
+                    <p id="registerPrompt" class="switch-text">
+                        No account yet? <a href="#" id="linkToRegister">Register here</a>
+                    </p>
+                    <p class="switch-text">
+                        <a href="#" id="linkBackToRoles">← Back to role selection</a>
+                    </p>
+                </form>
+
+                <!-- STEP 3: Student Registration Form (Hidden by default) -->
+                <form id="registerForm" class="hidden">
+                    <input type="text" id="pupId" placeholder="PUP Student ID (e.g., 2023-00123-LQ-0)" required>
+                    <input type="text" id="firstName" placeholder="First Name" required>
+                    <input type="text" id="midName" placeholder="Middle Name (Optional)">
+                    <input type="text" id="lastName" placeholder="Last Name" required>
+                    <input type="email" id="regEmail" placeholder="PUP Webmail" required>
+                    <input type="password" id="regPassword" placeholder="Create Password" required>
+                    <input type="text" id="allergies" placeholder="Known Allergies (or 'None')">
+                    <input type="text" id="emergencyName" placeholder="Emergency Contact Full Name">
+                    <input type="text" id="emergencyPhone" placeholder="Emergency Contact Number">
+                    <button type="submit" class="btn-submit">Create Student Account</button>
+
+                    <p class="switch-text">
+                        Already have an account? <a href="#" id="linkBackToLogin">Log in</a>
+                    </p>
+                </form>
+
+                <p id="messageBox"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

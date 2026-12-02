@@ -1,0 +1,70 @@
+* { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; margin: 0; padding: 0; }
+
+/* Full-screen split layout */
+.split-screen { display: flex; min-height: 100vh; }
+
+/* Left side background image (Drop any campus photo named 'campus.jpg' into public/ to display it!) */
+.left-banner {
+    flex: 1.4;
+    background: url('campus.jpg') center / cover no-repeat;
+    display: flex;
+    align-items: flex-end;
+    padding: 3rem;
+    color: white;
+}
+.banner-overlay h2 { font-size: 2rem; margin-bottom: 0.4rem; }
+.banner-overlay p { font-size: 1.05rem; opacity: 0.9; }
+
+/* Right side panel */
+.right-panel {
+    flex: 1;
+    background: #d8d8d8; /* Classic PUP SIS light gray side panel */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 2rem;
+}
+
+.auth-box { width: 100%; max-width: 380px; text-align: center; }
+
+/* Circular PUP badge */
+.logo-circle {
+     width: 85px;               /* Equal width & height keeps it a perfect circle */
+    height: 85px;
+    border-radius: 50%;
+    background: url('pup_logo.webp') center / contain no-repeat; /* 'contain' prevents cropping/stretching */
+    margin: 0 auto 1rem auto;
+}
+
+h1 { color: #111; font-size: 2rem; margin-bottom: 0.4rem; }
+.subtitle { color: #333; font-size: 0.95rem; margin-bottom: 1.5rem; }
+
+/* SIS-style Blue & Red/Maroon Role Buttons */
+.role-buttons { display: flex; flex-direction: column; gap: 1rem; }
+.role-buttons button {
+    width: 100%; padding: 0.85rem; border: none; border-radius: 4px;
+    color: white; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+}
+.btn-student { background: #007bff; }       /* SIS Blue for Student */
+.btn-student:hover { background: #0062cc; }
+.btn-staff { background: #dc3545; }         /* SIS Red for Clinic Staff */
+.btn-staff:hover { background: #b52a37; }
+
+/* Forms & Inputs */
+form { display: flex; flex-direction: column; gap: 0.75rem; text-align: left; }
+input { padding: 0.75rem; border: 1px solid #bbb; border-radius: 4px; font-size: 0.95rem; background: white; }
+.btn-submit {
+    padding: 0.8rem; background: #800000; color: white; border: none;
+    border-radius: 4px; font-size: 1rem; font-weight: bold; cursor: pointer;
+}
+.btn-submit:hover { background: #600000; }
+
+.switch-text { text-align: center; font-size: 0.88rem; color: #333; margin-top: 0.3rem; }
+.switch-text a { color: #800000; font-weight: bold; text-decoration: none; }
+.hidden { display: none !important; }
+#messageBox { margin-top: 1rem; font-weight: bold; }
+
+/* Mobile responsiveness: stacks cleanly on smaller screens */
+@media (max-width: 768px) {
+    .left-banner { display: none; }
+}

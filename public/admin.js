@@ -1,0 +1,679 @@
+// Security Check: Ensure only logged-in Nurse or Dentist can access
+const staff = JSON.parse(localStorage.getItem('clinicUser'));
+if (!staff || (staff.role !== 'Nurse' && staff.role !== 'Dentist')) {
+    window.location.href = 'index.html';
+}
+
+document.getElementById('staffNameLabel').textContent = staff.name;
+document.getElementById('staffRoleLabel').textContent = staff.role;
+
+// Show Nurse form OR Dentist form based on role
+if (staff.role === 'Nurse') {
+    document.getElementById('nurseForm').classList.remove('hidden');
+    document.getElementById('consultFormTitle').textContent = 'Log Medical Consultation (Nurse)';
+} else {
+    document.getElementById('dentistForm').classList.remove('hidden');
+    document.getElementById('consultFormTitle').textContent = 'Log Dental Procedure (Dentist)';
+}
+
+// Toggle Nurse Vital Input Boxes when Checkboxes Change
+document.querySelectorAll('.vital-toggle').forEach(cb => {
+    cb.onchange = () => {
+        const inputEl = document.getElementById(cb.dataset.target);
+        if (cb.checked) {
+            inputEl.classList.remove('hidden');
+        } else {
+            inputEl.classList.add('hidden');
+            inputEl.value = '';
+        }
+    };
+});
+
+// Auto-calculate 6 months ahead for Dental Cleaning
+document.getElementById('denDate').onchange = (e) => {
+    if (document.getElementById('denProcedure').value === 'Dental Cleaning' && e.target.value) {
+        const d = new Date(e.target.value);
+        d.setMonth(d.getMonth() + 6);
+        document.getElementById('nextCleaningDue').value = d.toLocaleDateString('en-CA');
+    }
+};
+
+// Logout
+document.getElementById('logoutBtn').onclick = () => {
+    localStorage.removeItem('clinicUser');
+    window.location.href = 'index.html';
+};
+
+// Sidebar Screen Switcher
+function switchTab(sectionId) {
+    document.querySelectorAll('main section').forEach(sec => sec.classList.add('hidden'));
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById(sectionId).classList.remove('hidden');
+    document.querySelector(`.nav-btn[data-target="${sectionId}"]`).classList.add('active');
+}
+
+document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.onclick = () => switchTab(btn.dataset.target);
+});
+
+// Global State
+let allAppointments = [];
+let allSchedules = [];
+let allStudents = [];
+let currentCalDate = new Date();
+let selectedDateStr = new Date().toLocaleDateString('en-CA');
+
+
+async function loadAllData() {
+    const apptRes = await fetch(`/api/admin-appointments/${staff.id}`);
+    allAppointments = await apptRes.json();
+    populateAppointmentDropdown();
+
+    const schedRes = await fetch('/api/staff-schedules');
+    const rawSchedules = await schedRes.json();
+    allSchedules = rawSchedules.filter(s => s.admin_id === staff.id);
+
+    const overRes = await fetch('/api/admin-overview');
+    const overview = await overRes.json();
+    allStudents = overview.students;
+
+    renderOverview(overview);
+    renderCalendar();
+    selectCalendarDate(selectedDateStr);
+    renderRecordsAndLogs(overview);
+    renderStudentDirectory();
+}
+
+function populateAppointmentDropdown() {
+    const activeAppts = allAppointments.filter(a => a.status === 'Pending' || a.status === 'Confirmed');
+    const selectEl = document.getElementById(staff.role === 'Nurse' ? 'medApptSelect' : 'denApptSelect');
+    selectEl.innerHTML = '<option value="">-- Choose an Active Student Appointment --</option>';
+
+    activeAppts.forEach(a => {
+        selectEl.innerHTML += `
+            <option value="${a.appointment_id}" data-userid="${a.user_id}" data-date="${a.formatted_date}" data-service="${a.service_type}">
+                Appt #${a.appointment_id} — ${a.user_firstname} ${a.user_lastname} (${a.formatted_date} | ${a.service_type})
+            </option>
+        `;
+    });
+
+    selectEl.onchange = (e) => {
+        const opt = e.target.options[e.target.selectedIndex];
+        if (!opt || !opt.value) return;
+        applyAppointmentToForm(opt.value, opt.dataset.userid, opt.dataset.date, opt.dataset.service);
+    };
+}
+
+function applyAppointmentToForm(apptId, userId, dateStr, serviceType) {
+    if (staff.role === 'Nurse') {
+        document.getElementById('medApptSelect').value = apptId;
+        document.getElementById('medApptId').value = apptId;
+        document.getElementById('medUserId').value = userId;
+        document.getElementById('medDate').value = dateStr;
+        document.getElementById('consultationType').value = serviceType;
+
+        // Auto-check matching vitals for BMI or Blood Pressure visits!
+        if (serviceType === 'BMI / Height & Weight Check') {
+            document.querySelectorAll('.vital-toggle').forEach(cb => {
+                cb.checked = (cb.dataset.target === 'height' || cb.dataset.target === 'weight');
+                cb.onchange();
+            });
+        } else if (serviceType === 'Blood Pressure Check') {
+            document.querySelectorAll('.vital-toggle').forEach(cb => {
+                cb.checked = (cb.dataset.target === 'bp');
+                cb.onchange();
+            });
+        }
+    } else {
+        document.getElementById('denApptSelect').value = apptId;
+        document.getElementById('denApptId').value = apptId;
+        document.getElementById('denUserId').value = userId;
+        document.getElementById('denDate').value = dateStr;
+        document.getElementById('denProcedure').value = serviceType;
+        if (serviceType === 'Dental Cleaning') {
+            const d = new Date(dateStr);
+            d.setMonth(d.getMonth() + 6);
+            document.getElementById('nextCleaningDue').value = d.toLocaleDateString('en-CA');
+        }
+    }
+}
+
+// Render Overview Screen (Uses Local Manila Date + Inline Note Box)
+function renderOverview(overview) {
+    const todayStr = new Date().toLocaleDateString('en-CA'); // Exact Manila YYYY-MM-DD!
+
+    const activeUpcoming = allAppointments.filter(a =>
+        (a.status === 'Pending' || a.status === 'Confirmed') && a.formatted_date >= todayStr
+    );
+
+    activeUpcoming.sort((a, b) => {
+        if (a.status !== b.status) return a.status === 'Pending' ? -1 : 1;
+        if (a.status === 'Pending') return a.appointment_id - b.appointment_id;
+        return `${a.formatted_date} ${a.start_time}`.localeCompare(`${b.formatted_date} ${b.start_time}`);
+    });
+
+    document.getElementById('statTodayCount').textContent = activeUpcoming.filter(a => a.formatted_date === todayStr).length;
+    document.getElementById('statPendingCount').textContent = activeUpcoming.filter(a => a.status === 'Pending').length;
+    document.getElementById('statTotalVisits').textContent = staff.role === 'Nurse' ? overview.medical.length : overview.dental.length;
+
+    const ovBody = document.getElementById('overviewApptBody');
+    ovBody.innerHTML = activeUpcoming.length ? '' : '<tr><td colspan="5">No pending or upcoming appointments.</td></tr>';
+
+    activeUpcoming.forEach(a => {
+        const actionButtons = a.status === 'Pending'
+            ? `<div style="display:flex; gap:4px; align-items:center;">
+                   <input type="text" id="ovNote-${a.appointment_id}" value="${a.requirement_notes || ''}" placeholder="Note for student..." style="padding:4px 6px; font-size:0.8rem; width:150px;">
+                   <button class="btn-sm btn-green" onclick="updateApptStatus(${a.appointment_id}, 'Confirmed', 'ovNote-${a.appointment_id}')">Confirm</button>
+                   <button class="btn-sm btn-red" onclick="updateApptStatus(${a.appointment_id}, 'Cancelled')">Cancel</button>
+               </div>`
+            : `<button class="btn-sm btn-blue" onclick="goToConsultForm(${a.appointment_id}, ${a.user_id}, '${a.formatted_date}', '${a.service_type}')">Log Visit</button>
+               <button class="btn-sm btn-red" onclick="updateApptStatus(${a.appointment_id}, 'Cancelled')">Cancel</button>`;
+
+        ovBody.innerHTML += `
+            <tr>
+                <td><strong>${a.formatted_date}</strong> (${a.start_time.slice(0,5)} - ${a.end_time.slice(0,5)})</td>
+                <td>${a.user_firstname} ${a.user_lastname}</td>
+                <td>${a.service_type}</td>
+                <td><strong>${a.status}</strong></td>
+                <td>${actionButtons}</td>
+            </tr>
+        `;
+    });
+
+    const trendsBody = document.getElementById('trendsBody');
+    trendsBody.innerHTML = overview.trends.length ? '' : '<tr><td colspan="4">No visit statistics yet.</td></tr>';
+    overview.trends.forEach(t => {
+        trendsBody.innerHTML += `<tr><td>${t.visit_month}</td><td>${t.service_category}</td><td>${t.case_type}</td><td><strong>${t.total_cases}</strong></td></tr>`;
+    });
+}
+
+
+// Render Monthly Calendar
+function renderCalendar() {
+    const year = currentCalDate.getFullYear();
+    const month = currentCalDate.getMonth();
+    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('calMonthTitle').textContent = `${monthNames[month]} ${year}`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const grid = document.getElementById('calendarDaysGrid');
+    grid.innerHTML = '';
+
+    for (let i = 0; i < firstDay; i++) {
+        grid.innerHTML += `<div class="cal-cell empty"></div>`;
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayScheds = allSchedules.filter(s => s.schedule_date === dateStr);
+        const dayAppts = allAppointments.filter(a => a.formatted_date === dateStr && a.status !== 'Cancelled');
+
+        const isAvail = dayScheds.some(s => s.schedule_type === 'Available');
+        const isUnavail = dayScheds.some(s => s.schedule_type === 'Unavailable');
+
+        let badgesHTML = '';
+        let cellBg = '';
+        let hoverTitle = 'Available shift set';
+        let clickAttr = `onclick="selectCalendarDate('${dateStr}')"`;
+
+        if (isUnavail) {
+            badgesHTML += `<span class="badge badge-unavail">Unavailable</span>`;
+            hoverTitle = 'Marked unavailable';
+        } else if (isAvail) {
+            badgesHTML += `<span class="badge badge-avail">Available</span>`;
+        } else {
+            cellBg = 'background:#eeeeee; color:#888888; cursor:not-allowed;';
+            hoverTitle = 'No shift on this day';
+            badgesHTML += `<span class="badge" style="background:#dddddd; color:#666666;">No shift</span>`;
+            // Only keep clickable if there happens to be an old appointment on that day
+            if (dayAppts.length === 0) {
+                clickAttr = '';
+            }
+        }
+
+        if (dayAppts.length > 0) badgesHTML += `<span class="badge badge-appt">${dayAppts.length} Appt(s)</span>`;
+
+        const selectedClass = dateStr === selectedDateStr ? 'selected' : '';
+        grid.innerHTML += `
+            <div class="cal-cell ${selectedClass}" style="${cellBg}" title="${hoverTitle}" ${clickAttr}>
+                <span class="cal-num">${day}</span>
+                ${badgesHTML}
+            </div>
+        `;
+
+    }
+}
+
+document.getElementById('prevMonthBtn').onclick = () => { currentCalDate.setMonth(currentCalDate.getMonth() - 1); renderCalendar(); };
+document.getElementById('nextMonthBtn').onclick = () => { currentCalDate.setMonth(currentCalDate.getMonth() + 1); renderCalendar(); };
+
+// Right-Side Day Details Panel (With Remove Shift Button)
+window.selectCalendarDate = (dateStr) => {
+    selectedDateStr = dateStr;
+    renderCalendar();
+
+    document.getElementById('selectedDateTitle').textContent = dateStr;
+    document.getElementById('dayActionsBox').classList.remove('hidden');
+
+    const dayScheds = allSchedules.filter(s => s.schedule_date === dateStr);
+    const statusBox = document.getElementById('selectedDateStatus');
+    if (dayScheds.length === 0) {
+        statusBox.innerHTML = 'No shift set for this date yet.';
+    } else {
+        statusBox.innerHTML = dayScheds.map(s => `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; background:#f8f9fa; padding:4px 8px; border-radius:4px;">
+                <span><strong>${s.schedule_type}:</strong> ${s.start_time.slice(0,5)}-${s.end_time.slice(0,5)} ${s.reason ? `(${s.reason})` : ''}</span>
+                <button class="btn-sm btn-red" onclick="deleteSchedule(${s.schedule_id})">Remove</button>
+            </div>
+        `).join('');
+    }
+
+    // Filter out cancelled appointments so only active/completed ones appear
+    const dayAppts = allAppointments.filter(a => a.formatted_date === dateStr && a.status !== 'Cancelled');
+    const listBox = document.getElementById('dayAppointmentsList');
+    listBox.innerHTML = dayAppts.length ? '' : '<p style="font-size:0.85rem; color:#777;">No active appointments on this date.</p>';
+
+    dayAppts.forEach(a => {
+        const allergy = a.allergies && a.allergies.toLowerCase() !== 'none'
+            ? `<span class="allergy-tag">Allergy: ${a.allergies}</span>` : '';
+
+        const isCompleted = a.status === 'Completed';
+        const controlsHTML = isCompleted ? '' : `
+            <input type="text" id="reqNote-${a.appointment_id}" value="${a.requirement_notes || ''}" placeholder="Clinic note / requirement for student (e.g., Bring PE form)" style="margin-top:0.5rem; padding:0.45rem; font-size:0.82rem; width:100%;">
+            <div style="margin-top:0.5rem;">
+                <button class="btn-sm btn-green" onclick="updateApptStatus(${a.appointment_id}, 'Confirmed')">Confirm</button>
+                <button class="btn-sm btn-blue" onclick="goToConsultForm(${a.appointment_id}, ${a.user_id}, '${a.formatted_date}', '${a.service_type}')">Log Visit</button>
+                <button class="btn-sm btn-red" onclick="updateApptStatus(${a.appointment_id}, 'Cancelled')">Cancel</button>
+            </div>
+        `;
+
+        listBox.innerHTML += `
+            <div style="border:1px solid #ddd; padding:0.75rem; border-radius:6px; font-size:0.85rem;">
+                <strong>${a.start_time.slice(0,5)} - ${a.end_time.slice(0,5)}</strong> | ${a.service_type}<br>
+                Student: <strong>${a.user_firstname} ${a.user_lastname}</strong> ${allergy}<br>
+                ${a.booking_notes ? `Student Note: <em>${a.booking_notes}</em><br>` : ''}
+                Status: <strong>${a.status}</strong>
+                ${controlsHTML}
+            </div>
+        `;
+    });
+
+
+};
+
+window.deleteSchedule = async (scheduleId) => {
+    await fetch(`/api/staff-schedules/${scheduleId}`, { method: 'DELETE' });
+    loadAllData();
+};
+
+// Block / Mark Selected Date Unavailable
+document.getElementById('blockDateForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/staff-schedules', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            admin_id: staff.id,
+            schedule_date: selectedDateStr,
+            start_time: document.getElementById('blockStart').value,
+            end_time: document.getElementById('blockEnd').value,
+            schedule_type: 'Unavailable',
+            reason: document.getElementById('blockReason').value
+        })
+    });
+    if (res.ok) {
+        document.getElementById('blockReason').value = '';
+        loadAllData();
+    }
+};
+
+// Bulk Weekly Hours Modal (Generate & Clear Range)
+document.getElementById('openBulkModalBtn').onclick = () => document.getElementById('bulkScheduleModal').classList.remove('hidden');
+document.getElementById('closeBulkModalBtn').onclick = () => document.getElementById('bulkScheduleModal').classList.add('hidden');
+
+document.getElementById('bulkScheduleForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const checkedDays = Array.from(document.querySelectorAll('.day-checks input:checked')).map(cb => Number(cb.value));
+    const start = new Date(document.getElementById('bulkStartDate').value);
+    const end = new Date(document.getElementById('bulkEndDate').value);
+
+    const matchingDates = [];
+    for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+        if (checkedDays.includes(d.getDay())) {
+        matchingDates.push(d.toLocaleDateString('en-CA'));
+        }
+    }
+
+    const res = await fetch('/api/staff-schedules/bulk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            admin_id: staff.id,
+            dates: matchingDates,
+            start_time: document.getElementById('bulkStartTime').value,
+            end_time: document.getElementById('bulkEndTime').value
+        })
+    });
+    const data = await res.json();
+    if (res.ok) {
+        alert(data.message);
+        document.getElementById('bulkScheduleModal').classList.add('hidden');
+        loadAllData();
+    }
+};
+
+document.getElementById('clearRangeBtn').onclick = async () => {
+    const start_date = document.getElementById('bulkStartDate').value;
+    const end_date = document.getElementById('bulkEndDate').value;
+    if (!start_date || !end_date) {
+        alert('Please select From Date and To Date first.');
+        return;
+    }
+    const res = await fetch('/api/staff-schedules/clear-range', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ admin_id: staff.id, start_date, end_date })
+    });
+    const data = await res.json();
+    alert(data.message);
+    document.getElementById('bulkScheduleModal').classList.add('hidden');
+    loadAllData();
+};
+
+window.updateApptStatus = async (apptId, newStatus, inputId) => {
+    const noteInput = inputId ? document.getElementById(inputId) : document.getElementById(`reqNote-${apptId}`);
+    const reqNotes = noteInput ? noteInput.value : null;
+
+    const res = await fetch(`/api/appointments/${apptId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus, requirement_notes: reqNotes })
+    });
+    if (!res.ok) {
+        const err = await res.json();
+        alert(err.error);
+        return;
+    }
+    if (newStatus === 'Confirmed') {
+        alert('Appointment confirmed and note saved!');
+    }
+    loadAllData();
+};
+
+
+
+
+window.goToConsultForm = (apptId, userId, dateStr, serviceType) => {
+    switchTab('sec-records');
+    applyAppointmentToForm(apptId, userId, dateStr, serviceType);
+};
+
+// Save Nurse Medical Record
+// Save OR Update Nurse Medical Record
+document.getElementById('nurseForm').onsubmit = async (e) => {
+    e.preventDefault();
+
+    // 1. If editing an existing record, call PUT /api/edit-record
+    if (editingRecord && editingRecord.type === 'Medical') {
+        const res = await fetch('/api/edit-record', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: 'Medical',
+                record_id: editingRecord.id,
+                admin_id: staff.id,
+                consultation_type: document.getElementById('consultationType').value,
+                blood_pressure: document.getElementById('bp').value,
+                temperature: document.getElementById('temp').value,
+                pulse_rate: document.getElementById('pulse').value,
+                height_cm: document.getElementById('height').value,
+                weight_kg: document.getElementById('weight').value,
+                new_notes: document.getElementById('medDiagnosis').value,
+                medication_given: document.getElementById('medGiven').value
+            })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert(data.message);
+            editingRecord = null;
+            document.getElementById('consultFormTitle').textContent = 'Log Medical Consultation (Nurse)';
+            const apptDropdown = document.getElementById('medApptSelect');
+            apptDropdown.classList.remove('hidden');
+            apptDropdown.required = true;
+            document.querySelector('#nurseForm button[type="submit"]').textContent = 'Save Medical Record';
+            document.getElementById('nurseForm').reset();
+            loadAllData();
+        } else {
+            alert(data.error);
+        }
+        return;
+    }
+
+    // 2. Otherwise save a brand-new medical record
+    const res = await fetch('/api/medical-records', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            appointment_id: document.getElementById('medApptId').value,
+            user_id: document.getElementById('medUserId').value,
+            admin_id: staff.id,
+            visit_date: document.getElementById('medDate').value,
+            consultation_type: document.getElementById('consultationType').value,
+            blood_pressure: document.getElementById('bp').value,
+            temperature: document.getElementById('temp').value,
+            pulse_rate: document.getElementById('pulse').value,
+            height_cm: document.getElementById('height').value,
+            weight_kg: document.getElementById('weight').value,
+            diagnosis_notes: document.getElementById('medDiagnosis').value,
+            medication_given: document.getElementById('medGiven').value
+        })
+    });
+    const data = await res.json();
+    if (res.ok) {
+        alert('Medical record saved!');
+        document.getElementById('nurseForm').reset();
+        loadAllData();
+    } else {
+        alert(data.error);
+    }
+};
+
+// Save OR Update Dentist Dental Record
+document.getElementById('dentistForm').onsubmit = async (e) => {
+    e.preventDefault();
+
+    // 1. If editing an existing dental record, call PUT /api/edit-record
+    if (editingRecord && editingRecord.type === 'Dental') {
+        const res = await fetch('/api/edit-record', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                type: 'Dental',
+                record_id: editingRecord.id,
+                admin_id: staff.id,
+                procedure_type: document.getElementById('denProcedure').value,
+                tooth_number: document.getElementById('toothNum').value,
+                new_notes: document.getElementById('denNotes').value,
+                medication_given: document.getElementById('denMeds').value
+            })
+        });
+        const data = await res.json();
+        if (res.ok) {
+            alert(data.message);
+            editingRecord = null;
+            document.getElementById('consultFormTitle').textContent = 'Log Dental Procedure (Dentist)';
+            const apptDropdown = document.getElementById('denApptSelect');
+            apptDropdown.classList.remove('hidden');
+            apptDropdown.required = true;
+            document.querySelector('#dentistForm button[type="submit"]').textContent = 'Save Dental Record';
+            document.getElementById('dentistForm').reset();
+            loadAllData();
+        } else {
+            alert(data.error);
+        }
+        return;
+    }
+
+    // 2. Otherwise save a brand-new dental record
+    const res = await fetch('/api/dental-records', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            appointment_id: document.getElementById('denApptId').value,
+            user_id: document.getElementById('denUserId').value,
+            admin_id: staff.id,
+            visit_date: document.getElementById('denDate').value,
+            procedure_type: document.getElementById('denProcedure').value,
+            tooth_number: document.getElementById('toothNum').value,
+            dental_notes: document.getElementById('denNotes').value,
+            medication_given: document.getElementById('denMeds').value,
+            next_cleaning_due: document.getElementById('nextCleaningDue').value
+        })
+    });
+    const data = await res.json();
+    if (res.ok) {
+        alert('Dental record saved!');
+        document.getElementById('dentistForm').reset();
+        loadAllData();
+    } else {
+        alert(data.error);
+    }
+};
+
+
+// Render Clinical Records & Audit Logs
+let editingRecord = null; // Stores { type, id } when editing an existing record
+
+function renderRecordsAndLogs(overview) {
+    const recBody = document.getElementById('recordsBody');
+    recBody.innerHTML = '';
+
+    if (staff.role === 'Nurse') {
+        overview.medical.forEach(m => {
+            const vitals = [];
+            if (m.blood_pressure) vitals.push(`BP: ${m.blood_pressure}`);
+            if (m.temperature) vitals.push(`Temp: ${m.temperature}`);
+            if (m.pulse_rate) vitals.push(`Pulse: ${m.pulse_rate}`);
+            if (m.height_cm) vitals.push(`Height: ${m.height_cm}`);
+            if (m.weight_kg) vitals.push(`Weight: ${m.weight_kg}`);
+            const summary = `${vitals.length ? `[${vitals.join(', ')}] ` : ''}${m.diagnosis_notes}`;
+
+            const rowData = encodeURIComponent(JSON.stringify(m));
+            recBody.innerHTML += `
+                <tr>
+                    <td>${m.user_firstname} ${m.user_lastname}</td>
+                    <td>${m.formatted_date}</td>
+                    <td><strong>${m.consultation_type || 'General Consultation'}</strong></td>
+                    <td>${summary}</td>
+                    <td><button class="btn-sm btn-blue" onclick="startEditRecord('Medical', '${rowData}')">Edit</button></td>
+                </tr>
+            `;
+        });
+    } else {
+        overview.dental.forEach(d => {
+            const proc = `${d.procedure_type}${d.tooth_number ? ` (Tooth #${d.tooth_number})` : ''}`;
+            const rowData = encodeURIComponent(JSON.stringify(d));
+            recBody.innerHTML += `
+                <tr>
+                    <td>${d.user_firstname} ${d.user_lastname}</td>
+                    <td>${d.formatted_date}</td>
+                    <td><strong>${proc}</strong></td>
+                    <td>${d.dental_notes}</td>
+                    <td><button class="btn-sm btn-blue" onclick="startEditRecord('Dental', '${rowData}')">Edit</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    const auditBody = document.getElementById('auditTableBody');
+    auditBody.innerHTML = overview.auditLogs.length ? '' : '<tr><td colspan="4">No record edits logged yet.</td></tr>';
+    overview.auditLogs.forEach(l => {
+        auditBody.innerHTML += `<tr><td>#${l.log_id}</td><td>${l.old_notes}</td><td>Admin #${l.admin_id}</td><td>${new Date(l.changed_at).toLocaleString()}</td></tr>`;
+    });
+}
+
+// Load an existing saved record into the form for full editing
+window.startEditRecord = (type, encodedObj) => {
+    const rec = JSON.parse(decodeURIComponent(encodedObj));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (type === 'Medical') {
+        editingRecord = { type: 'Medical', id: rec.medical_record_id };
+        document.getElementById('consultFormTitle').textContent = `Editing Medical Record #${rec.medical_record_id} — ${rec.user_firstname} ${rec.user_lastname}`;
+        const apptDropdown = document.getElementById('medApptSelect');
+        apptDropdown.classList.add('hidden');
+        apptDropdown.required = false;
+
+        document.getElementById('medDate').value = rec.formatted_date;
+        document.getElementById('consultationType').value = rec.consultation_type || 'General Consultation';
+        document.getElementById('medDiagnosis').value = rec.diagnosis_notes || '';
+        document.getElementById('medGiven').value = rec.medication_given || '';
+
+        // Populate vitals and check matching boxes
+        const vitalMap = { bp: rec.blood_pressure, temp: rec.temperature, pulse: rec.pulse_rate, height: rec.height_cm, weight: rec.weight_kg };
+        document.querySelectorAll('.vital-toggle').forEach(cb => {
+            const val = vitalMap[cb.dataset.target];
+            cb.checked = Boolean(val);
+            cb.onchange();
+            document.getElementById(cb.dataset.target).value = val || '';
+        });
+
+        document.querySelector('#nurseForm button[type="submit"]').textContent = 'Update Medical Record';
+    } else {
+        editingRecord = { type: 'Dental', id: rec.dental_record_id };
+        document.getElementById('consultFormTitle').textContent = `Editing Dental Record #${rec.dental_record_id} — ${rec.user_firstname} ${rec.user_lastname}`;
+        const apptDropdown = document.getElementById('denApptSelect');
+        apptDropdown.classList.add('hidden');
+        apptDropdown.required = false;
+
+        document.getElementById('denDate').value = rec.formatted_date;
+        document.getElementById('denProcedure').value = rec.procedure_type;
+        document.getElementById('toothNum').value = rec.tooth_number || '';
+        document.getElementById('denNotes').value = rec.dental_notes || '';
+        document.getElementById('denMeds').value = rec.medication_given || '';
+
+        document.querySelector('#dentistForm button[type="submit"]').textContent = 'Update Dental Record';
+    }
+};
+
+
+// Render Student Lookup Directory
+function renderStudentDirectory() {
+    const q = document.getElementById('studentSearchInput').value.toLowerCase();
+    const filtered = allStudents.filter(s =>
+        `${s.user_firstname} ${s.user_lastname}`.toLowerCase().includes(q) || s.pup_id_number.toLowerCase().includes(q)
+    );
+
+    const tbody = document.getElementById('studentDirectoryBody');
+    tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="5">No matching students found.</td></tr>';
+    filtered.forEach(s => {
+        tbody.innerHTML += `
+            <tr>
+                <td>#${s.user_id}</td>
+                <td>${s.pup_id_number}</td>
+                <td><strong>${s.user_firstname} ${s.user_lastname}</strong></td>
+                <td>${s.allergies || 'None'}</td>
+                <td>${s.emergency_contact_fullname || '-'} (${s.emergency_contact_number || '-'})</td>
+            </tr>
+        `;
+    });
+}
+
+document.getElementById('studentSearchInput').oninput = renderStudentDirectory;
+
+window.editNote = async (type, recordId, oldText) => {
+    const updated = prompt('Edit clinical notes (previous data will be backed up in Audit Logs):', oldText);
+    if (updated !== null && updated !== oldText) {
+        const res = await fetch('/api/edit-record', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ type, record_id: recordId, admin_id: staff.id, new_notes: updated })
+        });
+        const data = await res.json();
+        alert(data.message);
+        loadAllData();
+    }
+};
+
+loadAllData();
