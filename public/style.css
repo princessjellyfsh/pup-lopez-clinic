@@ -64,7 +64,74 @@ input { padding: 0.75rem; border: 1px solid #bbb; border-radius: 4px; font-size:
 .hidden { display: none !important; }
 #messageBox { margin-top: 1rem; font-weight: bold; }
 
-/* Mobile responsiveness: stacks cleanly on smaller screens */
+/* Mobile Responsive Layout (Phones & Small Tablets) */
 @media (max-width: 768px) {
-    .left-banner { display: none; }
+    body {
+        flex-direction: column !important;
+    }
+
+    .sidebar {
+        width: 100% !important;
+        padding: 1rem !important;
+        flex-direction: column !important;
+        gap: 0.75rem;
+    }
+
+    .nav-links {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        gap: 0.4rem !important;
+    }
+
+    .nav-btn {
+        padding: 0.5rem 0.75rem !important;
+        font-size: 0.85rem !important;
+    }
+
+    .sidebar-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 0.75rem !important;
+    }
+
+    .btn-logout {
+        width: auto !important;
+        margin-top: 0 !important;
+        padding: 0.45rem 0.9rem !important;
+    }
+
+    .main-content {
+        padding: 1rem !important;
+    }
+
+    .page-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 0.75rem;
+    }
+
+    .stats-grid,
+    .grid-2,
+    .calendar-layout {
+        grid-template-columns: 1fr !important;
+    }
+
+    .cal-cell {
+        min-height: 58px !important;
+        padding: 4px !important;
+    }
+
+    .cal-tag, .badge {
+        font-size: 0.6rem !important;
+    }
+
+    .card {
+        padding: 1rem !important;
+        overflow-x: auto;
+    }
+
+    table {
+        min-width: 560px;
+    }
 }
