@@ -139,7 +139,32 @@ function renderStudentCalendar() {
 window.pickBookingDate = async (dateStr, adminId) => {
     chosenBookingDate = dateStr;
     document.getElementById('apptDate').value = dateStr;
-    document.getElementById('staffSelect').value = adminId;
+    const staffSelect = document.getElementById('staffSelect');
+    staffSelect.value = adminId;
+
+    // Unlock Step 2 (Service Type) automatically based on the selected staff member's role!
+    const selectedOpt = staffSelect.options[staffSelect.selectedIndex];
+    const role = selectedOpt ? selectedOpt.dataset.role : '';
+    const serviceSelect = document.getElementById('serviceType');
+
+    if (role === 'Nurse') {
+        serviceSelect.disabled = false;
+        serviceSelect.innerHTML = `
+            <option value="">-- Select Medical Service --</option>
+            <option value="General Consultation">General Consultation</option>
+            <option value="Blood Pressure Check">Blood Pressure Check</option>
+            <option value="BMI / Height & Weight Check">BMI / Height & Weight Check</option>
+            <option value="First Aid / Injury Care">First Aid / Injury Care</option>
+        `;
+    } else if (role === 'Dentist') {
+        serviceSelect.disabled = false;
+        serviceSelect.innerHTML = `
+            <option value="">-- Select Dental Service --</option>
+            <option value="Dental Cleaning">Dental Cleaning</option>
+            <option value="Tooth Extraction">Tooth Extraction</option>
+        `;
+    }
+
     renderStudentCalendar();
 
     const slotsRes = await fetch(`/api/available-slots?admin_id=${adminId}&date=${dateStr}`);
@@ -158,6 +183,7 @@ window.pickBookingDate = async (dateStr, adminId) => {
         }
     });
 };
+
 
 window.selectTimeSlot = (startStr, endStr, btnEl) => {
     document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('active'));
