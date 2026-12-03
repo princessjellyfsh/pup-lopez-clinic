@@ -6,12 +6,15 @@
 /* Left side background image (Drop any campus photo named 'campus.jpg' into public/ to display it!) */
 .left-banner {
     flex: 1.4;
-    background: url('campus.jpg') center / cover no-repeat;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 55%, rgba(0, 0, 0, 0.1) 100%),
+                url('campus.jpg') center / cover no-repeat;
     display: flex;
     align-items: flex-end;
     padding: 3rem;
-    color: white;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
+
 .banner-overlay h2 { font-size: 2rem; margin-bottom: 0.4rem; }
 .banner-overlay p { font-size: 1.05rem; opacity: 0.9; }
 
@@ -63,6 +66,8 @@ input { padding: 0.75rem; border: 1px solid #bbb; border-radius: 4px; font-size:
 .switch-text a { color: #800000; font-weight: bold; text-decoration: none; }
 .hidden { display: none !important; }
 #messageBox { margin-top: 1rem; font-weight: bold; }
+
+.mobile-clinic-header { display: none; }
 
 /* Native App-Style Mobile Layout (<= 768px) */
 @media (max-width: 768px) {
@@ -255,6 +260,19 @@ input { padding: 0.75rem; border: 1px solid #bbb; border-radius: 4px; font-size:
         padding: 1.75rem 1.25rem !important;
         box-shadow: 0 8px 24px rgba(0,0,0,0.14) !important;
     }
+
+        .mobile-clinic-header {
+        display: flex;
+        flex-direction: column;
+        background: #800000;
+        color: #ffffff;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        margin-bottom: 1.25rem;
+    }
+    .mobile-clinic-header strong { font-size: 0.95rem; letter-spacing: 0.3px; }
+    .mobile-clinic-header span { font-size: 0.8rem; color: #ffd700; margin-top: 2px; }
+
 
 
 }
