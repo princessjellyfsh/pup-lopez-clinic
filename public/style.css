@@ -220,4 +220,33 @@ input { padding: 0.75rem; border: 1px solid #bbb; border-radius: 4px; font-size:
         text-align: center;
         font-size: 0.82rem;
     }
+
+        /* Clean Mobile Login & Registration Screen (Hide Split Photo on Phone) */
+    .split-container,
+    .auth-container {
+        flex-direction: column !important;
+        min-height: 100vh !important;
+        background: linear-gradient(180deg, #800000 0%, #800000 220px, #f4f6f9 220px, #f4f6f9 100%) !important;
+        padding: 1.5rem 1rem !important;
+        justify-content: flex-start !important;
+    }
+
+    .left-panel,
+    .image-panel,
+    .hero-side {
+        display: none !important;
+    }
+
+    .right-panel,
+    .form-panel,
+    .auth-box {
+        width: 100% !important;
+        max-width: 420px !important;
+        margin: 1.5rem auto 0 auto !important;
+        background: #ffffff !important;
+        border-radius: 12px !important;
+        padding: 1.75rem 1.25rem !important;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.12) !important;
+    }
+
 }
