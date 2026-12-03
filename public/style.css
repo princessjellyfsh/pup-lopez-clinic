@@ -64,51 +64,99 @@ input { padding: 0.75rem; border: 1px solid #bbb; border-radius: 4px; font-size:
 .hidden { display: none !important; }
 #messageBox { margin-top: 1rem; font-weight: bold; }
 
-/* Mobile Responsive Layout (Phones & Small Tablets) */
+/* Native App-Style Mobile Layout (<= 768px) */
 @media (max-width: 768px) {
     body {
         flex-direction: column !important;
+        padding-top: 58px;   /* Space for slim top header */
+        padding-bottom: 72px; /* Space for fixed bottom nav bar */
     }
 
+    /* Slim Top Bar for Brand & Logout */
     .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
         width: 100% !important;
-        padding: 1rem !important;
-        flex-direction: column !important;
-        gap: 0.75rem;
-    }
-
-    .nav-links {
+        height: 58px;
+        padding: 0 1rem !important;
         flex-direction: row !important;
-        flex-wrap: wrap !important;
-        gap: 0.4rem !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        z-index: 90;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.15);
     }
 
-    .nav-btn {
-        padding: 0.5rem 0.75rem !important;
-        font-size: 0.85rem !important;
+    .sidebar-brand {
+        border-bottom: none !important;
+        padding-bottom: 0 !important;
+        margin-bottom: 0 !important;
+        font-size: 1rem !important;
+    }
+
+    .sidebar-brand small {
+        display: none !important;
     }
 
     .sidebar-footer {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-top: 0.75rem !important;
+        border-top: none !important;
+        padding-top: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 0.6rem;
+        font-size: 0.8rem !important;
+    }
+
+    .sidebar-footer br,
+    .sidebar-footer span {
+        display: none !important;
     }
 
     .btn-logout {
         width: auto !important;
         margin-top: 0 !important;
-        padding: 0.45rem 0.9rem !important;
+        padding: 0.35rem 0.75rem !important;
+        font-size: 0.8rem !important;
     }
 
+    /* Fixed Bottom Navigation Bar (Thumb-Friendly) */
+    .nav-links {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: #800000;
+        flex-direction: row !important;
+        justify-content: space-around !important;
+        padding: 0.45rem 0.25rem !important;
+        gap: 2px !important;
+        z-index: 95;
+        box-shadow: 0 -2px 8px rgba(0,0,0,0.18);
+    }
+
+    .nav-btn {
+        flex: 1;
+        text-align: center !important;
+        padding: 0.55rem 0.25rem !important;
+        font-size: 0.72rem !important;
+        border-radius: 6px !important;
+        line-height: 1.2;
+    }
+
+    /* Main Content & Stacked Grids */
     .main-content {
         padding: 1rem !important;
     }
 
     .page-header {
         flex-direction: column !important;
-        align-items: flex-start !important;
-        gap: 0.75rem;
+        align-items: stretch !important;
+        gap: 0.6rem;
+    }
+
+    .page-header h1 {
+        font-size: 1.35rem !important;
     }
 
     .stats-grid,
@@ -117,21 +165,59 @@ input { padding: 0.75rem; border: 1px solid #bbb; border-radius: 4px; font-size:
         grid-template-columns: 1fr !important;
     }
 
+    .card {
+        padding: 1rem !important;
+    }
+
+    /* Calendar Touch Cells */
     .cal-cell {
-        min-height: 58px !important;
+        min-height: 54px !important;
         padding: 4px !important;
     }
 
     .cal-tag, .badge {
-        font-size: 0.6rem !important;
+        font-size: 0.58rem !important;
+        padding: 1px 3px !important;
     }
 
-    .card {
-        padding: 1rem !important;
-        overflow-x: auto;
+    /* Convert Wide Tables Into Clean Stacked Mobile Cards */
+    table, thead, tbody, th, td, tr {
+        display: block !important;
+        width: 100% !important;
     }
 
-    table {
-        min-width: 560px;
+    thead {
+        display: none !important;
+    }
+
+    tbody tr {
+        background: #fafafa;
+        border: 1px solid #e0e0e0;
+        border-left: 4px solid #800000;
+        border-radius: 6px;
+        padding: 0.65rem 0.8rem;
+        margin-bottom: 0.75rem;
+    }
+
+    tbody td {
+        border-bottom: 1px solid #eee !important;
+        padding: 0.35rem 0 !important;
+        font-size: 0.88rem !important;
+    }
+
+    tbody td:last-child {
+        border-bottom: none !important;
+        padding-top: 0.5rem !important;
+    }
+
+    /* Full-width buttons inside mobile cards */
+    .sub-tabs {
+        flex-wrap: wrap;
+    }
+
+    .sub-tab-btn {
+        flex: 1;
+        text-align: center;
+        font-size: 0.82rem;
     }
 }
