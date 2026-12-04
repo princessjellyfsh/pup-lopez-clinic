@@ -331,7 +331,7 @@
 
 <body>
 
-        <aside class="sidebar">
+    <aside class="sidebar">
         <div>
             <div class="sidebar-brand" style="display:flex; align-items:center; gap:10px;">
                 <img src="pup_logo.webp" alt="PUP Logo"
@@ -569,8 +569,15 @@
             </div>
 
             <div class="card">
-                <h2 style="color:#800000; margin-bottom:0.8rem;">Saved Clinical Records</h2>
+                <div
+                    style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.8rem;">
+                    <h2 style="color: #800000; margin:0;">Saved Clinical Records</h2>
+                    <input type="text" id="recordStudentFilter" placeholder="Filter by Student Name or PUP ID..."
+                        oninput="filterClinicalRecords()"
+                        style="max-width:320px; width:100%; padding:8px 12px; border:1px solid #ccc; border-radius:6px;">
+                </div>
                 <table>
+
                     <thead>
                         <tr>
                             <th>Student</th>

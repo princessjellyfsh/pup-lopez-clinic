@@ -676,4 +676,14 @@ window.editNote = async (type, recordId, oldText) => {
     }
 };
 
+window.filterClinicalRecords = () => {
+    const query = (document.getElementById('recordStudentFilter')?.value || '').toLowerCase().trim();
+    const tbody = document.getElementById('recordsBody');
+    if (!tbody) return;
+    tbody.querySelectorAll('tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+    });
+};
+
+
 loadAllData();
