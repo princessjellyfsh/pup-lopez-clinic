@@ -330,9 +330,17 @@
 </head>
 
 <body>
-    <aside class="sidebar">
+
+        <aside class="sidebar">
         <div>
-            <div class="sidebar-brand">PUP Lopez Clinic<small>Staff Management Portal</small></div>
+            <div class="sidebar-brand" style="display:flex; align-items:center; gap:10px;">
+                <img src="pup_logo.webp" alt="PUP Logo"
+                    style="width:38px; height:38px; border-radius:50%; background:white; padding:2px; object-fit:contain;">
+                <div>
+                    PUP Lopez Clinic
+                    <small>Staff Management Portal</small>
+                </div>
+            </div>
             <nav class="nav-links">
                 <button class="nav-btn active" data-target="sec-overview">Overview</button>
                 <button class="nav-btn" data-target="sec-calendar">Appointments & Schedule</button>
@@ -342,20 +350,12 @@
             </nav>
         </div>
         <div class="sidebar-footer">
-            <strong id="staffNameLabel">Staff Name</strong><br>
-            <span id="staffRoleLabel" style="color:#ffd700;">Role</span>
-            <button id="logoutBtn" class="btn-logout">Logout</button>
+            <strong id="staffName">Clinic Staff</strong><br>
+            <span id="staffRole">Role</span>
+            <button class="btn-logout" id="btnLogout">Logout</button>
         </div>
-        <div class="sidebar-brand" style="display:flex; align-items:center; gap:10px;">
-            <img src="pup_logo.webp" alt="PUP Logo"
-                style="width:38px; height:38px; border-radius:50%; background:white; padding:2px; object-fit:contain;">
-            <div>
-                PUP Lopez Clinic
-                <small>Staff Management Portal</small>
-            </div>
-        </div>
-
     </aside>
+
 
     <main class="main-content">
         <section id="sec-overview">
