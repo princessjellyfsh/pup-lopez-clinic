@@ -109,6 +109,15 @@ function renderStudentCalendar() {
         grid.innerHTML += `<div class="cal-cell empty"></div>`;
     }
 
+        // Option A: Require selecting a Nurse or Dentist in Step 1 first
+    if (!selectedAdminId) {
+        for (let day = 1; day <= daysInMonth; day++) {
+            grid.innerHTML += `<div class="cal-cell disabled" title="Select a Nurse or Dentist in Step 1 first"><span class="cal-num">${day}</span><span class="cal-tag">Select staff</span></div>`;
+        }
+        return;
+    }
+
+
     for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const dayScheds = allSchedules.filter(s => s.schedule_date === dateStr && (!selectedAdminId || s.admin_id === selectedAdminId));
