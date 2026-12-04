@@ -108,7 +108,6 @@ function renderStudentCalendar() {
     for (let i = 0; i < firstDay; i++) {
         grid.innerHTML += `<div class="cal-cell empty"></div>`;
     }
-
         // Option A: Require selecting a Nurse or Dentist in Step 1 first
     if (!selectedAdminId) {
         for (let day = 1; day <= daysInMonth; day++) {
@@ -116,7 +115,6 @@ function renderStudentCalendar() {
         }
         return;
     }
-
 
     for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;

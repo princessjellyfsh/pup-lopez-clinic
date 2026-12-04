@@ -69,6 +69,43 @@ input { padding: 0.75rem; border: 1px solid #bbb; border-radius: 4px; font-size:
 
 .mobile-clinic-header { display: none; }
 
+/* Global UI Polish: Card Elevation, PUP Gold Active Accent & Focus Glow */
+.card {
+    border-radius: 12px !important;
+    border: 1px solid #eaeaea !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05) !important;
+}
+
+.cal-cell {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border-radius: 8px !important;
+}
+
+.cal-cell.available:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 8px rgba(21, 87, 36, 0.15);
+}
+
+.cal-cell.selected {
+    border: 2px solid #800000 !important;
+    background: #fff5f5 !important;
+}
+
+.nav-btn {
+    transition: background 0.2s ease, padding-left 0.2s ease;
+}
+
+.nav-btn.active {
+    border-left: 4px solid #ffd700 !important;
+}
+
+input:focus, select:focus, textarea:focus {
+    outline: none !important;
+    border-color: #800000 !important;
+    box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.12) !important;
+}
+
+
 /* Native App-Style Mobile Layout (<= 768px) */
 @media (max-width: 768px) {
     body {
