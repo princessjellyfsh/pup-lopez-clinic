@@ -627,6 +627,7 @@ function renderRecordsAndLogs(overview) {
             recBody.innerHTML += `
                 <tr>
                     <td>${fullName}</td>
+                    <td>${progYear}</td>
                     <td>${m.formatted_date}</td>
                     <td><strong>${m.consultation_type || 'General Consultation'}</strong></td>
                     <td>${summary}</td>
@@ -646,6 +647,7 @@ function renderRecordsAndLogs(overview) {
             recBody.innerHTML += `
                 <tr>
                     <td>${fullName}</td>
+                    <td>${progYear}</td>
                     <td>${d.formatted_date}</td>
                     <td><strong>${proc}</strong></td>
                     <td>${d.dental_notes}</td>
@@ -713,11 +715,17 @@ window.startEditRecord = (type, encodedObj) => {
 // Render Student Lookup Directory
 function renderStudentDirectory() {
     const q = document.getElementById('studentSearchInput').value.toLowerCase();
-    const filtered = allStudents.filter(s =>
-        `${s.user_firstname} ${s.user_lastname}`.toLowerCase().includes(q) ||
-        s.pup_id_number.toLowerCase().includes(q) ||
-        (s.program || '').toLowerCase().includes(q)
-    );
+    const prog = document.getElementById('studentProgramFilter')?.value || '';
+    const yr = document.getElementById('studentYearFilter')?.value || '';
+
+    const filtered = allStudents.filter(s => {
+        const matchesText = `${s.user_firstname} ${s.user_lastname}`.toLowerCase().includes(q) ||
+                            s.pup_id_number.toLowerCase().includes(q);
+        const matchesProg = !prog || s.program === prog;
+        const matchesYr = !yr || s.year_level === yr;
+        return matchesText && matchesProg && matchesYr;
+    });
+
     const tbody = document.getElementById('studentDirectoryBody');
     tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="7">No matching students found.</td></tr>';
     filtered.forEach(s => {
@@ -734,6 +742,7 @@ function renderStudentDirectory() {
         `;
     });
 }
+
 
 
 
@@ -755,10 +764,18 @@ window.editNote = async (type, recordId, oldText) => {
 
 window.filterClinicalRecords = () => {
     const query = (document.getElementById('recordStudentFilter')?.value || '').toLowerCase().trim();
+    const prog = (document.getElementById('recordProgramFilter')?.value || '').toLowerCase();
+    const yr = (document.getElementById('recordYearFilter')?.value || '').toLowerCase();
     const tbody = document.getElementById('recordsBody');
     if (!tbody) return;
+
     tbody.querySelectorAll('tr').forEach(row => {
-        row.style.display = row.textContent.toLowerCase().includes(query) ? '' : 'none';
+        const rowText = row.textContent.toLowerCase();
+        const progCell = (row.cells[1]?.textContent || '').toLowerCase();
+        const matchQuery = !query || rowText.includes(query);
+        const matchProg = !prog || progCell.includes(prog);
+        const matchYr = !yr || progCell.includes(yr);
+        row.style.display = (matchQuery && matchProg && matchYr) ? '' : 'none';
     });
 };
 
@@ -766,29 +783,35 @@ window.filterCaseTrends = () => {
     const tbody = document.getElementById('trendsBody');
     const monthSelect = document.getElementById('trendMonthFilter');
     const catSelect = document.getElementById('trendCategoryFilter');
+    const progSelect = document.getElementById('trendProgramFilter');
     if (!tbody || !monthSelect || !catSelect) return;
 
     const rows = Array.from(tbody.querySelectorAll('tr'));
 
-    // Auto-fill unique months into the dropdown
     if (monthSelect.options.length === 1 && rows.length > 0) {
         const months = [...new Set(rows.map(r => r.cells[0]?.textContent.trim()).filter(Boolean))];
-        months.forEach(m => {
-            monthSelect.innerHTML += `<option value="${m}">${m}</option>`;
-        });
+        months.forEach(m => { monthSelect.innerHTML += `<option value="${m}">${m}</option>`; });
+    }
+    if (progSelect && progSelect.options.length === 1 && rows.length > 0) {
+        const progs = [...new Set(rows.map(r => r.cells[2]?.textContent.trim()).filter(Boolean))];
+        progs.forEach(p => { progSelect.innerHTML += `<option value="${p}">${p}</option>`; });
     }
 
     const selectedMonth = monthSelect.value;
     const selectedCat = catSelect.value.toLowerCase();
+    const selectedProg = progSelect ? progSelect.value : '';
 
     rows.forEach(row => {
         const rowMonth = row.cells[0]?.textContent.trim() || '';
         const rowCat = (row.cells[1]?.textContent || '').toLowerCase();
+        const rowProg = row.cells[2]?.textContent.trim() || '';
         const matchMonth = !selectedMonth || rowMonth === selectedMonth;
         const matchCat = !selectedCat || rowCat.includes(selectedCat);
-        row.style.display = (matchMonth && matchCat) ? '' : 'none';
+        const matchProg = !selectedProg || rowProg === selectedProg;
+        row.style.display = (matchMonth && matchCat && matchProg) ? '' : 'none';
     });
 };
+
 
 window.printClinicSlip = (studentName, pupId, programYear, visitDate, serviceName, notes, staffName) => {
     const win = window.open('', '_blank', 'width=700,height=650');
@@ -952,3 +975,4 @@ loadAdminNotifications();
 
 
 loadAllData();
+

@@ -421,6 +421,11 @@
                             <option value="Medical">Medical</option>
                             <option value="Dental">Dental</option>
                         </select>
+                        <select id="trendProgramFilter" onchange="filterCaseTrends()"
+                            style="padding:6px 10px; border:1px solid #ccc; border-radius:6px;">
+                            <option value="">All Programs</option>
+                        </select>
+
                         <button type="button" class="btn-sm btn-green"
                             onclick="exportTableToCSV('trendsTable', 'PUP_Clinic_Case_Trends.csv')">Export CSV</button>
                     </div>
@@ -668,12 +673,45 @@
                             onclick="exportTableToCSV('recordsTable', 'PUP_Clinic_Records.csv')">Export CSV</button>
                     </div>
                 </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input type="text" id="recordStudentFilter" placeholder="🔍 Filter by Name or PUP ID..."
+                        oninput="filterClinicalRecords()"
+                        style="max-width:240px; width:100%; padding:8px 12px; border:1px solid #ccc; border-radius:6px;">
+                    <select id="recordProgramFilter" onchange="filterClinicalRecords()"
+                        style="padding:8px 10px; border:1px solid #ccc; border-radius:6px;">
+                        <option value="">All Programs</option>
+                        <option value="BSIT">BSIT</option>
+                        <option value="BSA">BSA</option>
+                        <option value="BSBA">BSBA</option>
+                        <option value="BSED">BSED</option>
+                        <option value="BEED">BEED</option>
+                        <option value="BSHM">BSHM</option>
+                        <option value="BSOA">BSOA</option>
+                        <option value="BSCE">BSCE</option>
+                        <option value="BSEE">BSEE</option>
+                        <option value="DIT">DIT</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <select id="recordYearFilter" onchange="filterClinicalRecords()"
+                        style="padding:8px 10px; border:1px solid #ccc; border-radius:6px;">
+                        <option value="">All Years</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+                    <button type="button" class="btn-sm btn-green"
+                        onclick="exportTableToCSV('recordsTable', 'PUP_Clinic_Records.csv')">Export CSV</button>
+                </div>
+
                 <table id="recordsTable">
 
 
                     <thead>
                         <tr>
                             <th>Student</th>
+                            <th>Program & Year</th>
                             <th>Visit Date</th>
                             <th>Procedure / Assessment</th>
                             <th>Findings & Vitals</th>
@@ -691,8 +729,33 @@
                 <h1>Student Directory & Allergy Lookup</h1>
             </div>
             <div class="card">
-                <input type="text" id="studentSearchInput" placeholder="Search student by name or PUP ID number..."
-                    style="width: 100%; margin-bottom: 1rem;">
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:1rem;">
+                    <input type="text" id="studentSearchInput" placeholder="🔍 Search by Student Name or PUP ID..."
+                        style="flex:2; min-width:220px;">
+                    <select id="studentProgramFilter" onchange="renderStudentDirectory()"
+                        style="flex:1; min-width:150px;">
+                        <option value="">All Programs</option>
+                        <option value="BSIT">BSIT</option>
+                        <option value="BSA">BSA</option>
+                        <option value="BSBA">BSBA</option>
+                        <option value="BSED">BSED</option>
+                        <option value="BEED">BEED</option>
+                        <option value="BSHM">BSHM</option>
+                        <option value="BSOA">BSOA</option>
+                        <option value="BSCE">BSCE</option>
+                        <option value="BSEE">BSEE</option>
+                        <option value="DIT">DIT</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <select id="studentYearFilter" onchange="renderStudentDirectory()" style="flex:1; min-width:140px;">
+                        <option value="">All Year Levels</option>
+                        <option value="1st Year">1st Year</option>
+                        <option value="2nd Year">2nd Year</option>
+                        <option value="3rd Year">3rd Year</option>
+                        <option value="4th Year">4th Year</option>
+                    </select>
+                </div>
+
                 <table>
                     <thead>
                         <tr>
