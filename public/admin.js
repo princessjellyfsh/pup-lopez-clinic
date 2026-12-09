@@ -575,6 +575,40 @@ document.getElementById('dentistForm').onsubmit = async (e) => {
 // Render Clinical Records & Audit Logs
 let editingRecord = null; // Stores { type, id } when editing an existing record
 
+// Auto-compute BMI & flag abnormal vitals (Fever / High BP)
+function analyzeVitals(m) {
+    const flags = [];
+
+    // 1. Automatic BMI Calculation (weight_kg / (height_m)^2)
+    const h = parseFloat(m.height_cm);
+    const w = parseFloat(m.weight_kg);
+    if (h > 0 && w > 0) {
+        const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+        let category = 'Normal';
+        if (bmi < 18.5) category = 'Underweight';
+        else if (bmi >= 25 && bmi < 30) category = 'Overweight';
+        else if (bmi >= 30) category = 'Obese';
+        flags.push(`BMI: ${bmi} (${category})`);
+    }
+
+    // 2. Fever Check (>= 37.8°C)
+    const temp = parseFloat(m.temperature);
+    if (temp >= 37.8) {
+        flags.push(`<span style="color:#b52a37; font-weight:bold;">⚠️ Fever (${temp}°C)</span>`);
+    }
+
+    // 3. High Blood Pressure Check (>= 140/90)
+    if (m.blood_pressure && m.blood_pressure.includes('/')) {
+        const [sys, dia] = m.blood_pressure.split('/').map(Number);
+        if (sys >= 140 || dia >= 90) {
+            flags.push(`<span style="color:#b52a37; font-weight:bold;">⚠️ High BP (${m.blood_pressure})</span>`);
+        }
+    }
+
+    return flags.length ? ` <br><small>${flags.join(' | ')}</small>` : '';
+}
+
+
 function renderRecordsAndLogs(overview) {
     const recBody = document.getElementById('recordsBody');
     recBody.innerHTML = '';
@@ -586,7 +620,7 @@ function renderRecordsAndLogs(overview) {
             if (m.pulse_rate) vitals.push(`Pulse: ${m.pulse_rate}`);
             if (m.height_cm) vitals.push(`Height: ${m.height_cm}`);
             if (m.weight_kg) vitals.push(`Weight: ${m.weight_kg}`);
-            const summary = `${vitals.length ? `[${vitals.join(', ')}] ` : ''}${m.diagnosis_notes}`;
+            const summary = `${vitals.length ? `[${vitals.join(', ')}] ` : ''}${m.diagnosis_notes}${analyzeVitals(m)}`;
             const rowData = encodeURIComponent(JSON.stringify(m));
             const fullName = `${m.user_firstname} ${m.user_lastname}`;
             const progYear = `${m.program || 'PUP'} (${m.year_level || ''})`;
@@ -806,5 +840,29 @@ window.updateClearance = async (userId, category, statusVal) => {
         loadAllData();
     }
 };
+
+// Export any visible HTML table to a clean CSV/Excel file
+window.exportTableToCSV = (tableId, filename) => {
+    const table = document.getElementById(tableId);
+    if (!table) return;
+
+    const rows = Array.from(table.querySelectorAll('tr')).filter(r => r.style.display !== 'none');
+    const csvLines = rows.map(row => {
+        const cells = Array.from(row.querySelectorAll('th, td'));
+        // Exclude the last "Action" column if this is the Saved Clinical Records table
+        const validCells = tableId === 'recordsTable' ? cells.slice(0, -1) : cells;
+        return validCells.map(cell => {
+            const cleanText = cell.innerText.replace(/\s+/g, ' ').trim().replace(/"/g, '""');
+            return `"${cleanText}"`;
+        }).join(',');
+    });
+
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+};
+
 
 loadAllData();

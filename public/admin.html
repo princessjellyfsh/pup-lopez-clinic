@@ -395,7 +395,7 @@
                 <div
                     style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.8rem;">
                     <h2 style="color:#800000; margin:0;">Monthly Clinic Case Trends</h2>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
                         <select id="trendMonthFilter" onchange="filterCaseTrends()"
                             style="padding:6px 10px; border:1px solid #ccc; border-radius:6px;">
                             <option value="">All Months</option>
@@ -406,20 +406,24 @@
                             <option value="Medical">Medical</option>
                             <option value="Dental">Dental</option>
                         </select>
+                        <button type="button" class="btn-sm btn-green"
+                            onclick="exportTableToCSV('trendsTable', 'PUP_Clinic_Case_Trends.csv')">Export CSV</button>
                     </div>
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Month</th>
-                            <th>Department</th>
-                            <th>Program</th>
-                            <th>Case / Procedure</th>
-                            <th>Total Cases</th>
-                        </tr>
-                    </thead>
-                    <tbody id="trendsBody"></tbody>
-                </table>
+                <table id="trendsTable">
+
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Department</th>
+                                <th>Program</th>
+                                <th>Case / Procedure</th>
+                                <th>Total Cases</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trendsBody"></tbody>
+                    </table>
             </div>
         </section>
         <section id="sec-calendar" class="hidden">
@@ -600,11 +604,16 @@
                 <div
                     style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:0.8rem;">
                     <h2 style="color: #800000; margin:0;">Saved Clinical Records</h2>
-                    <input type="text" id="recordStudentFilter" placeholder="Filter by Student Name or PUP ID..."
-                        oninput="filterClinicalRecords()"
-                        style="max-width:320px; width:100%; padding:8px 12px; border:1px solid #ccc; border-radius:6px;">
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input type="text" id="recordStudentFilter" placeholder="🔍 Filter by Student Name or PUP ID..."
+                            oninput="filterClinicalRecords()"
+                            style="max-width:300px; width:100%; padding:8px 12px; border:1px solid #ccc; border-radius:6px;">
+                        <button type="button" class="btn-sm btn-green"
+                            onclick="exportTableToCSV('recordsTable', 'PUP_Clinic_Records.csv')">Export CSV</button>
+                    </div>
                 </div>
-                <table>
+                <table id="recordsTable">
+
 
                     <thead>
                         <tr>
