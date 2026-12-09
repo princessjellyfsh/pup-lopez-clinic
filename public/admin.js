@@ -685,7 +685,7 @@ function renderStudentDirectory() {
         (s.program || '').toLowerCase().includes(q)
     );
     const tbody = document.getElementById('studentDirectoryBody');
-    tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="8">No matching students found.</td></tr>';
+    tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="7">No matching students found.</td></tr>';
     filtered.forEach(s => {
         tbody.innerHTML += `
             <tr>
@@ -695,29 +695,12 @@ function renderStudentDirectory() {
                 <td>${s.program || 'Unspecified'} — ${s.year_level || ''}</td>
                 <td>${s.blood_type || '-'}</td>
                 <td>${s.allergies || 'None'}</td>
-                <td>
-                    <div style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem;">
-                        <label>Med:
-                            <select onchange="updateClearance(${s.user_id}, 'medical', this.value)" style="padding:2px 4px;">
-                                <option value="Pending" ${s.medical_clearance === 'Pending' ? 'selected' : ''}>Pending</option>
-                                <option value="Cleared" ${s.medical_clearance === 'Cleared' ? 'selected' : ''}>Cleared</option>
-                                <option value="For Follow-up" ${s.medical_clearance === 'For Follow-up' ? 'selected' : ''}>For Follow-up</option>
-                            </select>
-                        </label>
-                        <label>Den:
-                            <select onchange="updateClearance(${s.user_id}, 'dental', this.value)" style="padding:2px 4px;">
-                                <option value="Pending" ${s.dental_clearance === 'Pending' ? 'selected' : ''}>Pending</option>
-                                <option value="Cleared" ${s.dental_clearance === 'Cleared' ? 'selected' : ''}>Cleared</option>
-                                <option value="For Follow-up" ${s.dental_clearance === 'For Follow-up' ? 'selected' : ''}>For Follow-up</option>
-                            </select>
-                        </label>
-                    </div>
-                </td>
                 <td>${s.emergency_contact_fullname || '-'} (${s.emergency_contact_number || '-'})</td>
             </tr>
         `;
     });
 }
+
 
 
 document.getElementById('studentSearchInput').oninput = renderStudentDirectory;
