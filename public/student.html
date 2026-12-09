@@ -349,8 +349,6 @@
                     Appointments</button>
                 <button class="nav-btn" data-target="sec-health"><i data-lucide="file-heart"></i> My Health
                     Records</button>
-                <button class="nav-btn" data-target="sec-notifs"><i data-lucide="bell"></i> Notifications &
-                    Advisories</button>
             </nav>
 
         </div>
@@ -367,17 +365,18 @@
 
         <!-- Screen 1: Actionable Overview -->
         <section id="sec-overview">
-                     <div class="page-header">
-             <h1>Welcome, <span id="welcomeName">PUPian</span>!</h1>
-             <div style="display:flex; gap:0.6rem; align-items:center;">
-                 <button class="bell-btn" onclick="switchTab('sec-notifs')" title="Notifications & Advisories">
-                     <i data-lucide="bell"></i>
-                     <span id="notifUnreadBadge" class="bell-count hidden">0</span>
-                 </button>
-                 <button class="btn-primary" onclick="switchTab('sec-book')">+ Book Appointment</button>
-                 <button class="btn-primary" style="background:#333;" onclick="switchTab('sec-health')">View Health Records</button>
-             </div>
-         </div>
+            <div class="page-header">
+                <h1>Welcome, <span id="welcomeName">PUPian</span>!</h1>
+                <div style="display:flex; gap:0.6rem; align-items:center;">
+                    <button class="bell-btn" onclick="switchTab('sec-notifs')" title="Notifications & Advisories">
+                        <i data-lucide="bell"></i>
+                        <span id="notifUnreadBadge" class="bell-count hidden">0</span>
+                    </button>
+                    <button class="btn-primary" onclick="switchTab('sec-book')">+ Book Appointment</button>
+                    <button class="btn-primary" style="background:#333;" onclick="switchTab('sec-health')">View Health
+                        Records</button>
+                </div>
+            </div>
 
             <div class="stats-grid">
                 <div class="stat-box">
@@ -666,16 +665,23 @@
             </div>
         </section>
 
+        <button class="bell-btn" onclick="switchTab('sec-notifs')" title="Notifications & Advisories">
+            <i data-lucide="bell"></i>
+            <span id="notifUnreadBadge" class="bell-count hidden">0</span>
+        </button>
+
+
     </main>
 
     <script src="student.js"></script>
 
-    <script src="https://jsdelivr.net"></script>
-<script>
-    if (window.lucide) {
-        window.lucide.createIcons();
-    }
-</script>
+    <script>
+        const lucideScript = document.createElement('script');
+        lucideScript.src = 'https://jsdelivr.net';
+        lucideScript.onload = () => lucide.createIcons();
+        document.body.appendChild(lucideScript);
+    </script>
 </body>
+
 
 </html>

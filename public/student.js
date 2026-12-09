@@ -522,3 +522,4 @@ loadStudentProfile();
 
 loadSchedules();
 loadStudentRecords();
+

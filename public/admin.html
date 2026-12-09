@@ -366,12 +366,12 @@
             <div class="page-header">
                 <h1>Dashboard Overview</h1>
                 <div style="display:flex; gap:0.6rem; align-items:center;">
-                    <button class="bell-btn"
-                        onclick="document.getElementById('adminNotifsList').scrollIntoView({ behavior: 'smooth' })"
-                        title="Booking Alerts">
+                    <button class="bell-btn" onclick="switchTab('sec-admin-notifs')"
+                        title="Booking Alerts & Notifications">
                         <i data-lucide="bell"></i>
                         <span id="adminNotifBadge" class="bell-count hidden">0</span>
                     </button>
+
                     <button class="btn-primary" onclick="switchTab('sec-calendar')">Open Appointments Calendar
                         →</button>
                 </div>
@@ -464,12 +464,20 @@
                 </form>
                 <div id="adminAnnouncementsList"></div>
             </div>
-            <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
-                    <h2 style="color:#800000; margin:0;">Booking Alerts & Notifications</h2>
-                    <button type="button" class="btn-sm" style="background:#800000;" id="adminMarkReadBtn">Mark All
-                        Read</button>
+
+        </section>
+
+        <!-- Dedicated Admin Notifications Screen -->
+        <section id="sec-admin-notifs" class="hidden">
+            <div class="page-header">
+                <h1>Booking Alerts & Notifications</h1>
+                <div style="display:flex; gap:0.5rem;">
+                    <button type="button" class="btn-primary" id="adminMarkReadBtn">Mark All Read</button>
+                    <button type="button" class="btn-primary" style="background:#333;"
+                        onclick="switchTab('sec-overview')">← Back to Overview</button>
                 </div>
+            </div>
+            <div class="card">
                 <div id="adminNotifsList"></div>
             </div>
         </section>
@@ -764,13 +772,14 @@
 
     <script src="admin.js"></script>
 
-    <script src="https://jsdelivr.net"></script>
-<script>
-    if (window.lucide) {
-        window.lucide.createIcons();
-    }
-</script>
+    <script>
+        const lucideScript = document.createElement('script');
+        lucideScript.src = 'https://jsdelivr.net';
+        lucideScript.onload = () => lucide.createIcons();
+        document.body.appendChild(lucideScript);
+    </script>
 </body>
+
 
 
 

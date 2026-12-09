@@ -242,31 +242,6 @@ app.get('/api/student-records/:userId', async (req, res) => {
     }
 });
 
-// Update Student Emergency & Allergy Profile
-app.put('/api/student-profile/:userId', async (req, res) => {
-    const { blood_type, allergies, emergency_contact_fullname, emergency_contact_number } = req.body;
-    try {
-        const result = await pool.query(`
-            UPDATE dbo_users
-            SET blood_type = $1,
-                allergies = $2,
-                emergency_contact_fullname = $3,
-                emergency_contact_number = $4
-            WHERE user_id = $5
-            RETURNING blood_type, allergies, emergency_contact_fullname, emergency_contact_number;
-        `, [
-            blood_type || null,
-            allergies || null,
-            emergency_contact_fullname || null,
-            emergency_contact_number || null,
-            req.params.userId
-        ]);
-        res.json({ message: 'Health & emergency profile updated!', profile: result.rows[0] });
-    } catch (err) {
-        res.status(400).json({ error: err.message });
-    }
-});
-
 
 // 9. Staff Schedule Management (Single, Bulk & Delete)
 app.post('/api/staff-schedules', async (req, res) => {
