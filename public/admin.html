@@ -386,6 +386,7 @@
                             <th>Student</th>
                             <th>Service</th>
                             <th>Status</th>
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody id="overviewApptBody"></tbody>
@@ -411,51 +412,56 @@
                     </div>
                 </div>
                 <table id="trendsTable">
-
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Month</th>
-                                <th>Department</th>
-                                <th>Program</th>
-                                <th>Case / Procedure</th>
-                                <th>Total Cases</th>
-                            </tr>
-                        </thead>
-                        <tbody id="trendsBody"></tbody>
-                    </table>
-
-                    <div class="card">
-                        <h2 style="color:#800000; margin-bottom:0.8rem;">Post Clinic Announcement / Health Advisory</h2>
-                        <form id="announcementForm"
-                            style="display:grid; grid-template-columns: 1fr 180px auto; gap:10px; align-items:end; margin-bottom:1rem;">
-                            <div>
-                                <label style="font-size:0.82rem; font-weight:bold;">Title</label>
-                                <input type="text" id="annTitle" placeholder="e.g., Free Dental Checkup This Friday"
-                                    required style="width:100%;">
-                            </div>
-                            <div>
-                                <label style="font-size:0.82rem; font-weight:bold;">Tag</label>
-                                <select id="annTag"
-                                    style="width:100%; padding:0.7rem; border:1px solid #ccc; border-radius:4px; background:white;">
-                                    <option value="General Advisory">General Advisory</option>
-                                    <option value="Schedule Notice">Schedule Notice</option>
-                                    <option value="Health Campaign">Health Campaign</option>
-                                </select>
-                            </div>
-                            <button type="submit" class="btn-submit" style="padding:0.72rem 1.2rem;">Post
-                                Notice</button>
-                            <div style="grid-column: 1 / -1;">
-                                <textarea id="annMessage" rows="2"
-                                    placeholder="Write announcement details for students..." required
-                                    style="width:100%;"></textarea>
-                            </div>
-                        </form>
-                        <div id="adminAnnouncementsList"></div>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Department</th>
+                            <th>Program</th>
+                            <th>Case / Procedure</th>
+                            <th>Total Cases</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trendsBody"></tbody>
+                </table>
+            </div>
+            <div class="card">
+                <h2 style="color:#800000; margin-bottom:0.8rem;">Post Clinic Announcement / Health Advisory</h2>
+                <form id="announcementForm"
+                    style="display:grid; grid-template-columns: 1fr 180px auto; gap:10px; align-items:end; margin-bottom:1rem;">
+                    <div>
+                        <label style="font-size:0.82rem; font-weight:bold;">Title</label>
+                        <input type="text" id="annTitle" placeholder="e.g., Free Dental Checkup This Friday" required
+                            style="width:100%;">
                     </div>
-
+                    <div>
+                        <label style="font-size:0.82rem; font-weight:bold;">Tag</label>
+                        <select id="annTag"
+                            style="width:100%; padding:0.7rem; border:1px solid #ccc; border-radius:4px; background:white;">
+                            <option value="General Advisory">General Advisory</option>
+                            <option value="Schedule Notice">Schedule Notice</option>
+                            <option value="Health Campaign">Health Campaign</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-submit" style="padding:0.72rem 1.2rem;">Post Notice</button>
+                    <div style="grid-column: 1 / -1;">
+                        <textarea id="annMessage" rows="2" placeholder="Write announcement details for students..."
+                            required style="width:100%;"></textarea>
+                    </div>
+                </form>
+                <div id="adminAnnouncementsList"></div>
+            </div>
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
+                    <h2 style="color:#800000; margin:0;">
+                        Booking Alerts & Notifications <span id="adminNotifBadge" class="notif-badge hidden">0</span>
+                    </h2>
+                    <button type="button" class="btn-sm" style="background:#800000;" id="adminMarkReadBtn">Mark All
+                        Read</button>
+                </div>
+                <div id="adminNotifsList"></div>
             </div>
         </section>
+
         <section id="sec-calendar" class="hidden">
             <div class="page-header">
                 <h1>Appointments & Schedule</h1>

@@ -910,6 +910,45 @@ if (annForm) {
 }
 loadAdminAnnouncements();
 
+async function loadAdminNotifications() {
+    const listEl = document.getElementById('adminNotifsList');
+    if (!listEl) return;
+    const res = await fetch(`/api/admin-notifications/${staff.id}`);
+    const notifs = await res.json();
+
+    const unread = notifs.filter(n => !n.is_read).length;
+    const badge = document.getElementById('adminNotifBadge');
+    if (badge) {
+        if (unread > 0) {
+            badge.textContent = unread;
+            badge.classList.remove('hidden');
+        } else {
+            badge.classList.add('hidden');
+        }
+    }
+
+    listEl.innerHTML = notifs.length
+        ? notifs.map(n => `
+            <div class="notif-item ${n.is_read ? '' : 'unread'}">
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                    <strong style="color:#800000;">${n.title}</strong>
+                    <small style="color:#777;">${new Date(n.created_at).toLocaleString()}</small>
+                </div>
+                <p style="font-size:0.88rem; color:#333; margin:0;">${n.message}</p>
+            </div>
+        `).join('')
+        : '<div class="empty-state">No booking notifications yet.</div>';
+}
+
+const adminMarkReadBtn = document.getElementById('adminMarkReadBtn');
+if (adminMarkReadBtn) {
+    adminMarkReadBtn.onclick = async () => {
+        await fetch(`/api/admin-notifications/read/${staff.id}`, { method: 'PUT' });
+        loadAdminNotifications();
+    };
+}
+loadAdminNotifications();
+
 
 
 loadAllData();

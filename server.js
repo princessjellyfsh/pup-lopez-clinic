@@ -547,6 +547,28 @@ app.delete('/api/announcements/:id', async (req, res) => {
     }
 });
 
+// Get & Mark Read Admin Notifications
+app.get('/api/admin-notifications/:adminId', async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT * FROM dbo_admin_notifications
+            WHERE admin_id = $1 ORDER BY created_at DESC LIMIT 20;
+        `, [req.params.adminId]);
+        res.json(result.rows);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.put('/api/admin-notifications/read/:adminId', async (req, res) => {
+    try {
+        await pool.query('UPDATE dbo_admin_notifications SET is_read = TRUE WHERE admin_id = $1;', [req.params.adminId]);
+        res.json({ message: 'Admin notifications marked as read.' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
 
 app.listen(process.env.PORT, () => {
     console.log(`Server running at http://localhost:${process.env.PORT}`);
