@@ -62,17 +62,21 @@ document.getElementById('linkBackToLogin').onclick = (e) => {
 // Handle Student Registration
 registerForm.onsubmit = async (e) => {
     e.preventDefault();
-    const payload = {
+        const payload = {
         pup_id_number: document.getElementById('pupId').value,
         user_firstname: document.getElementById('firstName').value,
         user_midname: document.getElementById('midName').value,
         user_lastname: document.getElementById('lastName').value,
+        program: document.getElementById('program').value,
+        year_level: document.getElementById('yearLevel').value,
+        blood_type: document.getElementById('bloodType').value,
         user_email: document.getElementById('regEmail').value,
         password: document.getElementById('regPassword').value,
         allergies: document.getElementById('allergies').value,
         emergency_contact_fullname: document.getElementById('emergencyName').value,
         emergency_contact_number: document.getElementById('emergencyPhone').value
     };
+
 
     const res = await fetch('/api/register', {
         method: 'POST',

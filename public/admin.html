@@ -413,6 +413,7 @@
                         <tr>
                             <th>Month</th>
                             <th>Department</th>
+                            <th>Program</th>
                             <th>Case / Procedure</th>
                             <th>Total Cases</th>
                         </tr>
@@ -479,7 +480,13 @@
                 <!-- NURSE FORM -->
                 <form id="nurseForm" class="hidden">
                     <label style="font-size:0.85rem; font-weight:bold;">Select Student Appointment:</label>
-                    <select id="medApptSelect" required>
+                    <label style="font-size:0.85rem; font-weight:bold; color:#800000;">Booking Mode:</label>
+                    <select id="medWalkInStudent"
+                        style="padding:0.65rem; border:1px solid #bbb; border-radius:4px; background:#fffdf5;">
+                        <option value="">-- Scheduled Appointment (Select Below) OR Pick Walk-In Student --</option>
+                    </select>
+
+                    <select id="medApptSelect">
                         <option value="">-- Choose an Active Student Appointment --</option>
                     </select>
                     <input type="hidden" id="medApptId">
@@ -539,7 +546,13 @@
                 <!-- DENTIST FORM -->
                 <form id="dentistForm" class="hidden">
                     <label style="font-size:0.85rem; font-weight:bold;">Select Student Appointment:</label>
-                    <select id="denApptSelect" required>
+                    <label style="font-size:0.85rem; font-weight:bold; color:#800000;">Booking Mode:</label>
+                    <select id="denWalkInStudent"
+                        style="padding:0.65rem; border:1px solid #bbb; border-radius:4px; background:#fffdf5;">
+                        <option value="">-- Scheduled Appointment (Select Below) OR Pick Walk-In Student --</option>
+                    </select>
+
+                    <select id="denApptSelect">
                         <option value="">-- Choose an Active Student Appointment --</option>
                     </select>
                     <input type="hidden" id="denApptId">
@@ -618,12 +631,16 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>User ID</th>
-                            <th>PUP ID</th>
-                            <th>Student Name</th>
-                            <th>Known Allergies</th>
+                            <th>ID</th>
+                            <th>PUP Student ID</th>
+                            <th>Full Name</th>
+                            <th>Program & Year</th>
+                            <th>Blood Type</th>
+                            <th>Allergies</th>
+                            <th>Medical / Dental Clearance</th>
                             <th>Emergency Contact</th>
                         </tr>
+
                     </thead>
                     <tbody id="studentDirectoryBody"></tbody>
                 </table>

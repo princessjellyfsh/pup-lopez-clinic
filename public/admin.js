@@ -67,7 +67,6 @@ let selectedDateStr = new Date().toLocaleDateString('en-CA');
 async function loadAllData() {
     const apptRes = await fetch(`/api/admin-appointments/${staff.id}`);
     allAppointments = await apptRes.json();
-    populateAppointmentDropdown();
 
     const schedRes = await fetch('/api/staff-schedules');
     const rawSchedules = await schedRes.json();
@@ -76,6 +75,8 @@ async function loadAllData() {
     const overRes = await fetch('/api/admin-overview');
     const overview = await overRes.json();
     allStudents = overview.students;
+
+    populateAppointmentDropdown();
 
     renderOverview(overview);
     renderCalendar();
@@ -87,8 +88,9 @@ async function loadAllData() {
 function populateAppointmentDropdown() {
     const activeAppts = allAppointments.filter(a => a.status === 'Pending' || a.status === 'Confirmed');
     const selectEl = document.getElementById(staff.role === 'Nurse' ? 'medApptSelect' : 'denApptSelect');
-    selectEl.innerHTML = '<option value="">-- Choose an Active Student Appointment --</option>';
+    const walkInEl = document.getElementById(staff.role === 'Nurse' ? 'medWalkInStudent' : 'denWalkInStudent');
 
+    selectEl.innerHTML = '<option value="">-- Choose an Active Student Appointment --</option>';
     activeAppts.forEach(a => {
         selectEl.innerHTML += `
             <option value="${a.appointment_id}" data-userid="${a.user_id}" data-date="${a.formatted_date}" data-service="${a.service_type}">
@@ -97,9 +99,31 @@ function populateAppointmentDropdown() {
         `;
     });
 
+    if (walkInEl) {
+        walkInEl.innerHTML = '<option value="">-- Walk-In Patient (No Appointment Needed) --</option>';
+        allStudents.forEach(s => {
+            walkInEl.innerHTML += `<option value="${s.user_id}">${s.user_lastname}, ${s.user_firstname} (${s.pup_id_number} — ${s.program || 'PUP'})</option>`;
+        });
+        walkInEl.onchange = (e) => {
+            if (!e.target.value) return;
+            selectEl.value = '';
+            const today = new Date().toLocaleDateString('en-CA');
+            if (staff.role === 'Nurse') {
+                document.getElementById('medApptId').value = '';
+                document.getElementById('medUserId').value = e.target.value;
+                document.getElementById('medDate').value = today;
+            } else {
+                document.getElementById('denApptId').value = '';
+                document.getElementById('denUserId').value = e.target.value;
+                document.getElementById('denDate').value = today;
+            }
+        };
+    }
+
     selectEl.onchange = (e) => {
         const opt = e.target.options[e.target.selectedIndex];
         if (!opt || !opt.value) return;
+        if (walkInEl) walkInEl.value = '';
         applyAppointmentToForm(opt.value, opt.dataset.userid, opt.dataset.date, opt.dataset.service);
     };
 }
@@ -171,7 +195,7 @@ function renderOverview(overview) {
 
         ovBody.innerHTML += `
             <tr>
-                <td><strong>${a.formatted_date}</strong> (${a.start_time.slice(0,5)} - ${a.end_time.slice(0,5)})</td>
+                <td><strong>${a.formatted_date}</strong> (${a.start_time.slice(0, 5)} - ${a.end_time.slice(0, 5)})</td>
                 <td>${a.user_firstname} ${a.user_lastname}</td>
                 <td>${a.service_type}</td>
                 <td><strong>${a.status}</strong></td>
@@ -181,10 +205,12 @@ function renderOverview(overview) {
     });
 
     const trendsBody = document.getElementById('trendsBody');
-    trendsBody.innerHTML = overview.trends.length ? '' : '<tr><td colspan="4">No visit statistics yet.</td></tr>';
+    trendsBody.innerHTML = overview.trends.length ? '' : '<tr><td colspan="5">No visit statistics yet.</td></tr>';
     overview.trends.forEach(t => {
-        trendsBody.innerHTML += `<tr><td>${t.visit_month}</td><td>${t.service_category}</td><td>${t.case_type}</td><td><strong>${t.total_cases}</strong></td></tr>`;
+        trendsBody.innerHTML += `<tr><td>${t.visit_month}</td><td>${t.service_category}</td><td><strong>${t.program || 'Unspecified'}</strong></td><td>${t.case_type}</td><td><strong>${t.total_cases}</strong></td></tr>`;
     });
+    if (typeof filterCaseTrends === 'function') filterCaseTrends();
+
 }
 
 
@@ -192,7 +218,7 @@ function renderOverview(overview) {
 function renderCalendar() {
     const year = currentCalDate.getFullYear();
     const month = currentCalDate.getMonth();
-    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     document.getElementById('calMonthTitle').textContent = `${monthNames[month]} ${year}`;
 
     const firstDay = new Date(year, month, 1).getDay();
@@ -267,7 +293,7 @@ window.selectCalendarDate = (dateStr) => {
     } else {
         statusBox.innerHTML = dayScheds.map(s => `
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; background:#f8f9fa; padding:4px 8px; border-radius:4px;">
-                <span><strong>${s.schedule_type}:</strong> ${s.start_time.slice(0,5)}-${s.end_time.slice(0,5)} ${s.reason ? `(${s.reason})` : ''}</span>
+                <span><strong>${s.schedule_type}:</strong> ${s.start_time.slice(0, 5)}-${s.end_time.slice(0, 5)} ${s.reason ? `(${s.reason})` : ''}</span>
                 <button class="btn-sm btn-red" onclick="deleteSchedule(${s.schedule_id})">Remove</button>
             </div>
         `).join('');
@@ -294,7 +320,7 @@ window.selectCalendarDate = (dateStr) => {
 
         listBox.innerHTML += `
             <div style="border:1px solid #ddd; padding:0.75rem; border-radius:6px; font-size:0.85rem;">
-                <strong>${a.start_time.slice(0,5)} - ${a.end_time.slice(0,5)}</strong> | ${a.service_type}<br>
+                <strong>${a.start_time.slice(0, 5)} - ${a.end_time.slice(0, 5)}</strong> | ${a.service_type}<br>
                 Student: <strong>${a.user_firstname} ${a.user_lastname}</strong> ${allergy}<br>
                 ${a.booking_notes ? `Student Note: <em>${a.booking_notes}</em><br>` : ''}
                 Status: <strong>${a.status}</strong>
@@ -345,7 +371,7 @@ document.getElementById('bulkScheduleForm').onsubmit = async (e) => {
     const matchingDates = [];
     for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
         if (checkedDays.includes(d.getDay())) {
-        matchingDates.push(d.toLocaleDateString('en-CA'));
+            matchingDates.push(d.toLocaleDateString('en-CA'));
         }
     }
 
@@ -552,7 +578,6 @@ let editingRecord = null; // Stores { type, id } when editing an existing record
 function renderRecordsAndLogs(overview) {
     const recBody = document.getElementById('recordsBody');
     recBody.innerHTML = '';
-
     if (staff.role === 'Nurse') {
         overview.medical.forEach(m => {
             const vitals = [];
@@ -562,15 +587,19 @@ function renderRecordsAndLogs(overview) {
             if (m.height_cm) vitals.push(`Height: ${m.height_cm}`);
             if (m.weight_kg) vitals.push(`Weight: ${m.weight_kg}`);
             const summary = `${vitals.length ? `[${vitals.join(', ')}] ` : ''}${m.diagnosis_notes}`;
-
             const rowData = encodeURIComponent(JSON.stringify(m));
+            const fullName = `${m.user_firstname} ${m.user_lastname}`;
+            const progYear = `${m.program || 'PUP'} (${m.year_level || ''})`;
             recBody.innerHTML += `
                 <tr>
-                    <td>${m.user_firstname} ${m.user_lastname}</td>
+                    <td>${fullName}</td>
                     <td>${m.formatted_date}</td>
                     <td><strong>${m.consultation_type || 'General Consultation'}</strong></td>
                     <td>${summary}</td>
-                    <td><button class="btn-sm btn-blue" onclick="startEditRecord('Medical', '${rowData}')">Edit</button></td>
+                    <td style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button class="btn-sm btn-blue" onclick="startEditRecord('Medical', '${rowData}')">Edit</button>
+                        <button class="btn-sm btn-green" onclick="printClinicSlip('${fullName.replace(/'/g, "\\'")}', '${m.pup_id_number}', '${progYear}', '${m.formatted_date}', '${m.consultation_type || 'General Consultation'}', '${(m.diagnosis_notes || '').replace(/'/g, "\\'")}', '${staff.name.replace(/'/g, "\\'")}')">Print Slip</button>
+                    </td>
                 </tr>
             `;
         });
@@ -578,24 +607,29 @@ function renderRecordsAndLogs(overview) {
         overview.dental.forEach(d => {
             const proc = `${d.procedure_type}${d.tooth_number ? ` (Tooth #${d.tooth_number})` : ''}`;
             const rowData = encodeURIComponent(JSON.stringify(d));
+            const fullName = `${d.user_firstname} ${d.user_lastname}`;
+            const progYear = `${d.program || 'PUP'} (${d.year_level || ''})`;
             recBody.innerHTML += `
                 <tr>
-                    <td>${d.user_firstname} ${d.user_lastname}</td>
+                    <td>${fullName}</td>
                     <td>${d.formatted_date}</td>
                     <td><strong>${proc}</strong></td>
                     <td>${d.dental_notes}</td>
-                    <td><button class="btn-sm btn-blue" onclick="startEditRecord('Dental', '${rowData}')">Edit</button></td>
+                    <td style="display:flex; gap:4px; flex-wrap:wrap;">
+                        <button class="btn-sm btn-blue" onclick="startEditRecord('Dental', '${rowData}')">Edit</button>
+                        <button class="btn-sm btn-green" onclick="printClinicSlip('${fullName.replace(/'/g, "\\'")}', '${d.pup_id_number}', '${progYear}', '${d.formatted_date}', '${proc}', '${(d.dental_notes || '').replace(/'/g, "\\'")}', '${staff.name.replace(/'/g, "\\'")}')">Print Slip</button>
+                    </td>
                 </tr>
             `;
         });
     }
-
     const auditBody = document.getElementById('auditTableBody');
     auditBody.innerHTML = overview.auditLogs.length ? '' : '<tr><td colspan="4">No record edits logged yet.</td></tr>';
     overview.auditLogs.forEach(l => {
         auditBody.innerHTML += `<tr><td>#${l.log_id}</td><td>${l.old_notes}</td><td>Admin #${l.admin_id}</td><td>${new Date(l.changed_at).toLocaleString()}</td></tr>`;
     });
 }
+
 
 // Load an existing saved record into the form for full editing
 window.startEditRecord = (type, encodedObj) => {
@@ -646,23 +680,45 @@ window.startEditRecord = (type, encodedObj) => {
 function renderStudentDirectory() {
     const q = document.getElementById('studentSearchInput').value.toLowerCase();
     const filtered = allStudents.filter(s =>
-        `${s.user_firstname} ${s.user_lastname}`.toLowerCase().includes(q) || s.pup_id_number.toLowerCase().includes(q)
+        `${s.user_firstname} ${s.user_lastname}`.toLowerCase().includes(q) ||
+        s.pup_id_number.toLowerCase().includes(q) ||
+        (s.program || '').toLowerCase().includes(q)
     );
-
     const tbody = document.getElementById('studentDirectoryBody');
-    tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="5">No matching students found.</td></tr>';
+    tbody.innerHTML = filtered.length ? '' : '<tr><td colspan="8">No matching students found.</td></tr>';
     filtered.forEach(s => {
         tbody.innerHTML += `
             <tr>
                 <td>#${s.user_id}</td>
                 <td>${s.pup_id_number}</td>
                 <td><strong>${s.user_firstname} ${s.user_lastname}</strong></td>
+                <td>${s.program || 'Unspecified'} — ${s.year_level || ''}</td>
+                <td>${s.blood_type || '-'}</td>
                 <td>${s.allergies || 'None'}</td>
+                <td>
+                    <div style="display:flex; flex-direction:column; gap:4px; font-size:0.8rem;">
+                        <label>Med:
+                            <select onchange="updateClearance(${s.user_id}, 'medical', this.value)" style="padding:2px 4px;">
+                                <option value="Pending" ${s.medical_clearance === 'Pending' ? 'selected' : ''}>Pending</option>
+                                <option value="Cleared" ${s.medical_clearance === 'Cleared' ? 'selected' : ''}>Cleared</option>
+                                <option value="For Follow-up" ${s.medical_clearance === 'For Follow-up' ? 'selected' : ''}>For Follow-up</option>
+                            </select>
+                        </label>
+                        <label>Den:
+                            <select onchange="updateClearance(${s.user_id}, 'dental', this.value)" style="padding:2px 4px;">
+                                <option value="Pending" ${s.dental_clearance === 'Pending' ? 'selected' : ''}>Pending</option>
+                                <option value="Cleared" ${s.dental_clearance === 'Cleared' ? 'selected' : ''}>Cleared</option>
+                                <option value="For Follow-up" ${s.dental_clearance === 'For Follow-up' ? 'selected' : ''}>For Follow-up</option>
+                            </select>
+                        </label>
+                    </div>
+                </td>
                 <td>${s.emergency_contact_fullname || '-'} (${s.emergency_contact_number || '-'})</td>
             </tr>
         `;
     });
 }
+
 
 document.getElementById('studentSearchInput').oninput = renderStudentDirectory;
 
@@ -717,5 +773,55 @@ window.filterCaseTrends = () => {
     });
 };
 
+window.printClinicSlip = (studentName, pupId, programYear, visitDate, serviceName, notes, staffName) => {
+    const win = window.open('', '_blank', 'width=700,height=650');
+    win.document.write(`
+        <html><head><title>PUP Clinic Slip - ${studentName}</title>
+        <style>
+            body { font-family: 'Times New Roman', serif; padding: 40px; color: #111; }
+            .header { text-align: center; border-bottom: 2px solid #800000; padding-bottom: 12px; margin-bottom: 24px; }
+            .header h2 { margin: 0; color: #800000; font-size: 18px; }
+            .header p { margin: 3px 0; font-size: 13px; }
+            .title { text-align: center; font-weight: bold; font-size: 16px; letter-spacing: 1px; margin: 20px 0; text-decoration: underline; }
+            .content { line-height: 1.8; font-size: 15px; }
+            .sig { margin-top: 50px; text-align: right; }
+            @media print { button { display: none; } }
+        </style></head><body>
+        <div class="header">
+            <p>Republic of the Philippines</p>
+            <h2>POLYTECHNIC UNIVERSITY OF THE PHILIPPINES</h2>
+            <p>Lopez, Quezon Branch — Medical and Dental Services</p>
+        </div>
+        <div class="title">CLINIC CONSULTATION / EXCUSE SLIP</div>
+        <div class="content">
+            <p><strong>Date Issued:</strong> ${visitDate}</p>
+            <p>This is to certify that <strong>${studentName}</strong> (Student ID: <strong>${pupId}</strong>), enrolled under <strong>${programYear || 'PUP Lopez'}</strong>, was seen and evaluated at the PUP Lopez Campus Clinic.</p>
+            <p><strong>Service / Assessment:</strong> ${serviceName}</p>
+            <p><strong>Clinical Remarks / Findings:</strong> ${notes || 'Evaluated and managed at the clinic.'}</p>
+            <p>This slip is issued upon the student's request for academic/attendance reference.</p>
+        </div>
+        <div class="sig">
+            <strong>${staffName}</strong><br>
+            Attending Clinic Personnel<br>
+            PUP Lopez Medical & Dental Clinic
+        </div>
+        <br><button onclick="window.print()" style="padding:8px 16px; background:#800000; color:white; border:none; cursor:pointer;">Print / Save as PDF</button>
+        </body></html>
+    `);
+    win.document.close();
+};
+
+window.updateClearance = async (userId, category, statusVal) => {
+    const body = category === 'medical' ? { medical_clearance: statusVal } : { dental_clearance: statusVal };
+    const res = await fetch(`/api/student-clearance/${userId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+    });
+    if (res.ok) {
+        alert(`${category === 'medical' ? 'Medical' : 'Dental'} clearance updated to ${statusVal}!`);
+        loadAllData();
+    }
+};
 
 loadAllData();

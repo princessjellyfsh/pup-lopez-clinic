@@ -1,15 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PUP Lopez Medical & Dental Clinic</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
     <!-- Full-screen Split Layout -->
     <div class="split-screen">
-        
+
         <!-- Left Side: Campus / Clinic Photo Banner -->
         <div class="left-banner">
             <div class="banner-overlay">
@@ -30,7 +32,7 @@
                 <!-- PUP Logo Placeholder (Replace src with your own pup-logo.png inside public/) -->
                 <div class="logo-circle"></div>
 
-                <h1 id = "greetingTitle">Hi, PUPian!</h1>
+                <h1 id="greetingTitle">Hi, PUPian!</h1>
                 <p class="subtitle" id="promptText">↓ Please click or tap your destination.</p>
 
                 <!-- STEP 1: Role Selection Buttons (Shown First) -->
@@ -60,6 +62,43 @@
                     <input type="text" id="firstName" placeholder="First Name" required>
                     <input type="text" id="midName" placeholder="Middle Name (Optional)">
                     <input type="text" id="lastName" placeholder="Last Name" required>
+                    <select id="program" required
+                        style="padding:0.75rem; border:1px solid #bbb; border-radius:4px; background:white;">
+                        <option value="">-- Select Academic Program --</option>
+                        <option value="BSIT">BS in Information Technology (BSIT)</option>
+                        <option value="BSA">BS in Accountancy (BSA)</option>
+                        <option value="BSBA">BS in Business Administration (BSBA)</option>
+                        <option value="BSED">Bachelor of Secondary Education (BSED)</option>
+                        <option value="BEED">Bachelor of Elementary Education (BEED)</option>
+                        <option value="BSHM">BS in Hospitality Management (BSHM)</option>
+                        <option value="BSOA">BS in Office Administration (BSOA)</option>
+                        <option value="BSCE">BS in Civil Engineering (BSCE)</option>
+                        <option value="BSEE">BS in Electrical Engineering (BSEE)</option>
+                        <option value="DIT">Diploma in Information Technology (DIT)</option>
+                        <option value="Other">Other Program</option>
+                    </select>
+                    <div style="display:flex; gap:8px;">
+                        <select id="yearLevel" required
+                            style="flex:1; padding:0.75rem; border:1px solid #bbb; border-radius:4px; background:white;">
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year">2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                        </select>
+                        <select id="bloodType"
+                            style="flex:1; padding:0.75rem; border:1px solid #bbb; border-radius:4px; background:white;">
+                            <option value="">Blood Type (Optional)</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+
                     <input type="email" id="regEmail" placeholder="PUP Webmail" required>
                     <input type="password" id="regPassword" placeholder="Create Password" required>
                     <input type="text" id="allergies" placeholder="Known Allergies (or 'None')">
@@ -79,4 +118,5 @@
 
     <script src="app.js"></script>
 </body>
+
 </html>

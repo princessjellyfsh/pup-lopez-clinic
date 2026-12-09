@@ -37,38 +37,40 @@ app.get('/api/test-db', async (req, res) => {
 app.post('/api/register', async (req, res) => {
     const {
         pup_id_number, user_firstname, user_midname, user_lastname,
+        program, year_level, blood_type,
         user_email, password, allergies, emergency_contact_fullname, emergency_contact_number
     } = req.body;
-
     try {
         const hashedPassword = await bcrypt.hash(password, 10);
         const result = await pool.query(`
             INSERT INTO dbo_users (
                 pup_id_number, user_firstname, user_midname, user_lastname,
+                program, year_level, blood_type,
                 user_email, password_hash, allergies, emergency_contact_fullname, emergency_contact_number
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-            RETURNING user_id, pup_id_number, user_firstname, user_lastname, user_email;
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
+            RETUR user_id, pup_id_number, user_firstname, user_lastname, program, year_level, user_email;
         `, [
             pup_id_number, user_firstname, user_midname || null, user_lastname,
+            program || 'Unspecified', year_level || '1st Year', blood_type || null,
             user_email, hashedPassword, allergies || null,
             emergency_contact_fullname || null, emergency_contact_number || null
         ]);
         res.status(201).json({ message: 'Student registered successfully!', user: result.rows[0] });
-        } catch (err) {
+    } catch (err) {
         if (err.code === '23505') {
             if (err.constraint && err.constraint.includes('pup_id')) {
                 return res.status(400).json({ error: 'This PUP Student ID is already registered.' });
             }
             if (err.constraint && err.constraint.includes('email')) {
-                return res.status(400).json({ error: 'This PUP Webmail is already registered.' });
+                return res.status(400).json({ error: 'This Email is already registered.' });
             }
             return res.status(400).json({ error: 'An account with these details already exists.' });
         }
         res.status(400).json({ error: err.message });
     }
-
 });
+
 
 // 3. Login (Students + Clinic Admins with Clear Error Messages)
 app.post('/api/login', async (req, res) => {
@@ -228,7 +230,11 @@ app.get('/api/student-records/:userId', async (req, res) => {
             ORDER BY d.visit_date DESC;
         `, [userId]);
 
-        res.json({ appointments: appointments.rows, medical: medical.rows, dental: dental.rows });
+        const profile = await pool.query(`
+            SELECT pup_id_number, program, year_level, blood_type, medical_clearance, dental_clearance
+            FROM dbo_users WHERE user_id = $1;
+        `, [userId]);
+        res.json({ profile: profile.rows[0], appointments: appointments.rows, medical: medical.rows, dental: dental.rows });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
@@ -328,9 +334,10 @@ app.post('/api/medical-records', async (req, res) => {
                 blood_pressure, temperature, pulse_rate, height_cm, weight_kg, diagnosis_notes, medication_given
             )
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) RETURNING *;
-        `, [appointment_id, user_id, admin_id, visit_date, consultation_type || 'General Consultation', blood_pressure || null, temperature || null, pulse_rate || null, height_cm || null, weight_kg || null, diagnosis_notes, medication_given || null]);
-
-        await pool.query(`UPDATE dbo_appointments SET status = 'Completed' WHERE appointment_id = $1`, [appointment_id]);
+        `, [appointment_id || null, user_id, admin_id, visit_date, consultation_type || 'General Consultation', blood_pressure || null, temperature || null, pulse_rate || null, height_cm || null, weight_kg || null, diagnosis_notes, medication_given || null]);
+        if (appointment_id) {
+            await pool.query(`UPDATE dbo_appointments SET status = 'Completed' WHERE appointment_id = $1`, [appointment_id]);
+        }
         res.status(201).json(result.rows[0]);
     } catch (err) {
         res.status(400).json({ error: err.message });
@@ -343,33 +350,41 @@ app.post('/api/dental-records', async (req, res) => {
         const result = await pool.query(`
             INSERT INTO dbo_dental_records (appointment_id, user_id, admin_id, visit_date, procedure_type, tooth_number, dental_notes, medication_given, next_cleaning_due)
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *;
-        `, [appointment_id, user_id, admin_id, visit_date, procedure_type, tooth_number || null, dental_notes, medication_given || null, next_cleaning_due || null]);
-
-        await pool.query(`UPDATE dbo_appointments SET status = 'Completed' WHERE appointment_id = $1`, [appointment_id]);
+        `, [appointment_id || null, user_id, admin_id, visit_date, procedure_type, tooth_number || null, dental_notes, medication_given || null, next_cleaning_due || null]);
+        if (appointment_id) {
+            await pool.query(`UPDATE dbo_appointments SET status = 'Completed' WHERE appointment_id = $1`, [appointment_id]);
+        }
         res.status(201).json(result.rows[0]);
     } catch (err) {
         res.status(400).json({ error: err.message });
     }
 });
 
+
 // 12. Admin Overview, Student Lookup & Audit Logs
 app.get('/api/admin-overview', async (req, res) => {
     try {
         const medical = await pool.query(`
-            SELECT m.*, TO_CHAR(m.visit_date, 'YYYY-MM-DD') AS formatted_date, u.user_firstname, u.user_lastname, u.pup_id_number
+            SELECT m.*, TO_CHAR(m.visit_date, 'YYYY-MM-DD') AS formatted_date,
+                   u.user_firstname, u.user_lastname, u.pup_id_number, u.program, u.year_level
             FROM dbo_medical_records m JOIN dbo_users u ON m.user_id = u.user_id
             WHERE m.deleted_at IS NULL ORDER BY m.visit_date DESC;
         `);
         const dental = await pool.query(`
-            SELECT d.*, TO_CHAR(d.visit_date, 'YYYY-MM-DD') AS formatted_date, u.user_firstname, u.user_lastname, u.pup_id_number
+            SELECT d.*, TO_CHAR(d.visit_date, 'YYYY-MM-DD') AS formatted_date,
+                   u.user_firstname, u.user_lastname, u.pup_id_number, u.program, u.year_level
             FROM dbo_dental_records d JOIN dbo_users u ON d.user_id = u.user_id
             WHERE d.deleted_at IS NULL ORDER BY d.visit_date DESC;
         `);
         const trends = await pool.query('SELECT * FROM vw_clinic_case_trends;');
         const medLogs = await pool.query('SELECT * FROM dbo_medical_audit_logs ORDER BY changed_at DESC;');
         const denLogs = await pool.query('SELECT * FROM dbo_dental_audit_logs ORDER BY changed_at DESC;');
-        const students = await pool.query('SELECT user_id, pup_id_number, user_firstname, user_lastname, user_email, allergies, emergency_contact_fullname, emergency_contact_number FROM dbo_users ORDER BY user_lastname ASC;');
-
+        const students = await pool.query(`
+            SELECT user_id, pup_id_number, user_firstname, user_lastname, program, year_level, blood_type,
+                   medical_clearance, dental_clearance, user_email, allergies,
+                   emergency_contact_fullname, emergency_contact_number
+            FROM dbo_users ORDER BY user_lastname ASC;
+        `);
         res.json({
             medical: medical.rows,
             dental: dental.rows,
@@ -391,6 +406,21 @@ app.put('/api/edit-record', async (req, res) => {
             await pool.query('UPDATE dbo_dental_records SET dental_notes = $1, admin_id = $2 WHERE dental_record_id = $3', [new_notes, admin_id, record_id]);
         }
         res.json({ message: 'Record updated and backed up to audit logs!' });
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+app.put('/api/student-clearance/:userId', async (req, res) => {
+    const { medical_clearance, dental_clearance } = req.body;
+    try {
+        await pool.query(`
+            UPDATE dbo_users
+            SET medical_clearance = COALESCE($1, medical_clearance),
+                dental_clearance = COALESCE($2, dental_clearance)
+            WHERE user_id = $3;
+        `, [medical_clearance || null, dental_clearance || null, req.params.userId]);
+        res.json({ message: 'Clearance status updated!' });
     } catch (err) {
         res.status(400).json({ error: err.message });
     }
