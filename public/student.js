@@ -418,44 +418,6 @@ document.getElementById('bookingForm').onsubmit = async (e) => {
 
 // Load & Save Student Emergency & Allergy Profile
 // Load & Save Full Student Profile (Academic + Medical/Emergency)
-async function loadStudentProfile() {
-    const form = document.getElementById('studentProfileForm');
-    if (!form) return;
-    try {
-        const res = await fetch(`/api/student-records/${user.id}`);
-        const data = await res.json();
-        if (data.profile) {
-            document.getElementById('profPupId').value = data.profile.pup_id_number || '';
-            document.getElementById('profProgram').value = data.profile.program || 'Unspecified';
-            document.getElementById('profYearLevel').value = data.profile.year_level || '1st Year';
-            document.getElementById('profBloodType').value = data.profile.blood_type || '';
-            document.getElementById('profAllergies').value = data.profile.allergies || '';
-            document.getElementById('profEmergencyName').value = data.profile.emergency_contact_fullname || '';
-            document.getElementById('profEmergencyPhone').value = data.profile.emergency_contact_number || '';
-        }
-    } catch (err) {
-        console.error('Profile load error:', err);
-    }
-
-    form.onsubmit = async (e) => {
-        e.preventDefault();
-        const res = await fetch(`/api/student-profile/${user.id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                program: document.getElementById('profProgram').value,
-                year_level: document.getElementById('profYearLevel').value,
-                blood_type: document.getElementById('profBloodType').value,
-                allergies: document.getElementById('profAllergies').value,
-                emergency_contact_fullname: document.getElementById('profEmergencyName').value,
-                emergency_contact_number: document.getElementById('profEmergencyPhone').value
-            })
-        });
-        const result = await res.json();
-        alert(res.ok ? result.message : (result.error || 'Failed to update profile.'));
-    };
-}
-
 // Load Notifications & Clinic Announcements
 async function loadStudentNotifications() {
     try {
@@ -517,9 +479,48 @@ if (markReadBtn) {
     };
 }
 
-loadStudentNotifications();
-loadStudentProfile();
+// Load & Save Full Student Profile (Academic + Medical/Emergency)
+async function loadStudentProfile() {
+    const form = document.getElementById('studentProfileForm');
+    if (!form) return;
+    try {
+        const res = await fetch(`/api/student-records/${user.id}`);
+        const data = await res.json();
+        if (data.profile) {
+            if (document.getElementById('profPupId')) document.getElementById('profPupId').value = data.profile.pup_id_number || '';
+            if (document.getElementById('profProgram')) document.getElementById('profProgram').value = data.profile.program || 'Unspecified';
+            if (document.getElementById('profYearLevel')) document.getElementById('profYearLevel').value = data.profile.year_level || '1st Year';
+            document.getElementById('profBloodType').value = data.profile.blood_type || '';
+            document.getElementById('profAllergies').value = data.profile.allergies || '';
+            document.getElementById('profEmergencyName').value = data.profile.emergency_contact_fullname || '';
+            document.getElementById('profEmergencyPhone').value = data.profile.emergency_contact_number || '';
+        }
+    } catch (err) {
+        console.error('Profile load error:', err);
+    }
 
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch(`/api/student-profile/${user.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                program: document.getElementById('profProgram')?.value,
+                year_level: document.getElementById('profYearLevel')?.value,
+                blood_type: document.getElementById('profBloodType').value,
+                allergies: document.getElementById('profAllergies').value,
+                emergency_contact_fullname: document.getElementById('profEmergencyName').value,
+                emergency_contact_number: document.getElementById('profEmergencyPhone').value
+            })
+        });
+        const result = await res.json();
+        alert(res.ok ? result.message : (result.error || 'Failed to update profile.'));
+    };
+}
+
+loadStudentProfile();
+loadStudentNotifications();
 loadSchedules();
 loadStudentRecords();
+
 
