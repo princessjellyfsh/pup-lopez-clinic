@@ -99,7 +99,6 @@ function renderStudentCalendar() {
     const selectedAdminId = Number(document.getElementById('staffSelect').value);
     const todayStr = new Date().toLocaleDateString('en-CA');
 
-
     const firstDay = new Date(year, month, 1).getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const grid = document.getElementById('stuCalendarGrid');
@@ -108,7 +107,8 @@ function renderStudentCalendar() {
     for (let i = 0; i < firstDay; i++) {
         grid.innerHTML += `<div class="cal-cell empty"></div>`;
     }
-        // Option A: Require selecting a Nurse or Dentist in Step 1 first
+
+    // Option A: Require selecting a Nurse or Dentist in Step 1 first
     if (!selectedAdminId) {
         for (let day = 1; day <= daysInMonth; day++) {
             grid.innerHTML += `<div class="cal-cell disabled" title="Select a Nurse or Dentist in Step 1 first"><span class="cal-num">${day}</span><span class="cal-tag">Select staff</span></div>`;
@@ -118,15 +118,20 @@ function renderStudentCalendar() {
 
     for (let day = 1; day <= daysInMonth; day++) {
         const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-        const dayScheds = allSchedules.filter(s => s.schedule_date === dateStr && (!selectedAdminId || s.admin_id === selectedAdminId));
+        const dayScheds = allSchedules.filter(s => s.schedule_date === dateStr && s.admin_id === selectedAdminId);
 
         const availShift = dayScheds.find(s => s.schedule_type === 'Available');
-        const unavailBlock = dayScheds.find(s => s.schedule_type === 'Unavailable');
+        const unavailBlocks = dayScheds.filter(s => s.schedule_type === 'Unavailable');
+
+        // Only mark the entire day Unavailable if a block covers the whole shift (or no shift exists)
+        const isFullDayBlocked = unavailBlocks.some(u =>
+            !availShift || (u.start_time <= availShift.start_time && u.end_time >= availShift.end_time)
+        );
 
         if (dateStr < todayStr) {
             grid.innerHTML += `<div class="cal-cell disabled" title="Past date"><span class="cal-num">${day}</span><span class="cal-tag">Past</span></div>`;
-        } else if (unavailBlock) {
-            const reasonNote = unavailBlock.reason ? `Unavailable: ${unavailBlock.reason}` : 'Staff unavailable on this day';
+        } else if (isFullDayBlocked) {
+            const reasonNote = unavailBlocks[0]?.reason ? `Unavailable: ${unavailBlocks[0].reason}` : 'Staff unavailable on this day';
             grid.innerHTML += `<div class="cal-cell disabled" title="${reasonNote}"><span class="cal-num">${day}</span><span class="cal-tag" style="color:#721c24;">Unavailable</span></div>`;
         } else if (availShift) {
             const isSelected = dateStr === chosenBookingDate ? 'selected' : '';
@@ -141,6 +146,7 @@ function renderStudentCalendar() {
         }
     }
 }
+
 
 // Click an Available Date -> Fetch Open 1-Hour Time Slots
 window.pickBookingDate = async (dateStr, adminId) => {

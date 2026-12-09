@@ -209,24 +209,28 @@ function renderCalendar() {
         const dayScheds = allSchedules.filter(s => s.schedule_date === dateStr);
         const dayAppts = allAppointments.filter(a => a.formatted_date === dateStr && a.status !== 'Cancelled');
 
-        const isAvail = dayScheds.some(s => s.schedule_type === 'Available');
-        const isUnavail = dayScheds.some(s => s.schedule_type === 'Unavailable');
+        const availShift = dayScheds.find(s => s.schedule_type === 'Available');
+        const unavailBlocks = dayScheds.filter(s => s.schedule_type === 'Unavailable');
+
+        const isFullDayBlocked = unavailBlocks.some(u =>
+            !availShift || (u.start_time <= availShift.start_time && u.end_time >= availShift.end_time)
+        );
 
         let badgesHTML = '';
         let cellBg = '';
         let hoverTitle = 'Available shift set';
         let clickAttr = `onclick="selectCalendarDate('${dateStr}')"`;
 
-        if (isUnavail) {
+        if (isFullDayBlocked) {
             badgesHTML += `<span class="badge badge-unavail">Unavailable</span>`;
             hoverTitle = 'Marked unavailable';
-        } else if (isAvail) {
+        } else if (availShift) {
             badgesHTML += `<span class="badge badge-avail">Available</span>`;
+            if (unavailBlocks.length > 0) hoverTitle = 'Available (partial hours blocked)';
         } else {
             cellBg = 'background:#eeeeee; color:#888888; cursor:not-allowed;';
             hoverTitle = 'No shift on this day';
             badgesHTML += `<span class="badge" style="background:#dddddd; color:#666666;">No shift</span>`;
-            // Only keep clickable if there happens to be an old appointment on that day
             if (dayAppts.length === 0) {
                 clickAttr = '';
             }
@@ -241,9 +245,9 @@ function renderCalendar() {
                 ${badgesHTML}
             </div>
         `;
-
     }
 }
+
 
 document.getElementById('prevMonthBtn').onclick = () => { currentCalDate.setMonth(currentCalDate.getMonth() - 1); renderCalendar(); };
 document.getElementById('nextMonthBtn').onclick = () => { currentCalDate.setMonth(currentCalDate.getMonth() + 1); renderCalendar(); };
