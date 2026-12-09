@@ -228,10 +228,11 @@ async function loadStudentRecords() {
     const ovApptBody = document.getElementById('overviewApptBody');
     ovApptBody.innerHTML = upcomingList.length ? '' : '<tr><td colspan="3">No upcoming appointments.</td></tr>';
     upcomingList.slice(0, 4).forEach(a => {
-        ovApptBody.innerHTML += `<tr><td>${a.formatted_date} (${a.start_time.slice(0,5)})</td><td>${a.service_type}</td><td><strong>${a.status}</strong></td></tr>`;
+        ovApptBody.innerHTML += `<tr><td>${a.formatted_date} (${a.start_time.slice(0,5)})</td><td>${a.service_type}</td><td><span class="status-pill status-${a.status}">${a.status}</span></td></tr>`;
     });
 
     // Combine Medical & Dental into One Chronological List
+        // Combine Medical & Dental into One Chronological List
     const medFormatted = data.medical.map(m => {
         const vitals = [];
         if (m.blood_pressure) vitals.push(`BP: ${m.blood_pressure}`);
@@ -239,7 +240,11 @@ async function loadStudentRecords() {
         if (m.pulse_rate) vitals.push(`Pulse: ${m.pulse_rate}`);
         if (m.height_cm) vitals.push(`Height: ${m.height_cm}`);
         if (m.weight_kg) vitals.push(`Weight: ${m.weight_kg}`);
-
+        const h = parseFloat(m.height_cm), w = parseFloat(m.weight_kg);
+        if (h > 0 && w > 0) {
+            const bmi = (w / ((h / 100) ** 2)).toFixed(1);
+            vitals.push(`BMI: ${bmi}`);
+        }
         return {
             date: m.formatted_date,
             dept: 'Medical',
@@ -248,6 +253,7 @@ async function loadStudentRecords() {
             followup: `Meds: ${m.medication_given || 'None'}`
         };
     });
+
 
     const reminderBox = document.getElementById('cleaningReminder');
     const denFormatted = data.dental.map(d => {
@@ -411,14 +417,17 @@ document.getElementById('bookingForm').onsubmit = async (e) => {
 };
 
 // Load & Save Student Emergency & Allergy Profile
+// Load & Save Full Student Profile (Academic + Medical/Emergency)
 async function loadStudentProfile() {
     const form = document.getElementById('studentProfileForm');
     if (!form) return;
-
     try {
         const res = await fetch(`/api/student-records/${user.id}`);
         const data = await res.json();
         if (data.profile) {
+            document.getElementById('profPupId').value = data.profile.pup_id_number || '';
+            document.getElementById('profProgram').value = data.profile.program || 'Unspecified';
+            document.getElementById('profYearLevel').value = data.profile.year_level || '1st Year';
             document.getElementById('profBloodType').value = data.profile.blood_type || '';
             document.getElementById('profAllergies').value = data.profile.allergies || '';
             document.getElementById('profEmergencyName').value = data.profile.emergency_contact_fullname || '';
@@ -434,6 +443,8 @@ async function loadStudentProfile() {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+                program: document.getElementById('profProgram').value,
+                year_level: document.getElementById('profYearLevel').value,
                 blood_type: document.getElementById('profBloodType').value,
                 allergies: document.getElementById('profAllergies').value,
                 emergency_contact_fullname: document.getElementById('profEmergencyName').value,
@@ -441,13 +452,72 @@ async function loadStudentProfile() {
             })
         });
         const result = await res.json();
-        if (res.ok) {
-            alert(result.message);
-        } else {
-            alert(result.error || 'Failed to update profile.');
-        }
+        alert(res.ok ? result.message : (result.error || 'Failed to update profile.'));
     };
 }
+
+// Load Notifications & Clinic Announcements
+async function loadStudentNotifications() {
+    try {
+        const res = await fetch(`/api/student-notifications/${user.id}`);
+        const data = await res.json();
+
+        const unreadCount = (data.notifications || []).filter(n => !n.is_read).length;
+        const badge = document.getElementById('notifUnreadBadge');
+        if (badge) {
+            if (unreadCount > 0) {
+                badge.textContent = unreadCount;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        const notifBox = document.getElementById('studentNotifsList');
+        if (notifBox) {
+            notifBox.innerHTML = data.notifications?.length
+                ? data.notifications.map(n => `
+                    <div class="notif-item ${n.is_read ? '' : 'unread'}">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <strong style="color:#800000;">${n.title}</strong>
+                            <small style="color:#777;">${new Date(n.created_at).toLocaleDateString()}</small>
+                        </div>
+                        <p style="font-size:0.88rem; color:#333; margin:0;">${n.message}</p>
+                    </div>
+                `).join('')
+                : '<div class="empty-state">No notifications yet. Updates on your appointments and records will appear here.</div>';
+        }
+
+        const annBox = document.getElementById('clinicAnnouncementsList');
+        if (annBox) {
+            annBox.innerHTML = data.announcements?.length
+                ? data.announcements.map(a => `
+                    <div class="notif-item" style="border-left:4px solid #ffd700;">
+                        <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                            <span class="status-pill status-Pending">${a.tag}</span>
+                            <small style="color:#777;">${new Date(a.created_at).toLocaleDateString()}</small>
+                        </div>
+                        <strong style="display:block; color:#222; margin:4px 0;">${a.title}</strong>
+                        <p style="font-size:0.88rem; color:#444; margin:0 0 6px 0;">${a.message}</p>
+                        <small style="color:#777;">Posted by ${a.admin_role} ${a.admin_firstname} ${a.admin_lastname}</small>
+                    </div>
+                `).join('')
+                : '<div class="empty-state">No clinic announcements posted at the moment.</div>';
+        }
+    } catch (err) {
+        console.error('Notification load error:', err);
+    }
+}
+
+const markReadBtn = document.getElementById('markAllReadBtn');
+if (markReadBtn) {
+    markReadBtn.onclick = async () => {
+        await fetch(`/api/student-notifications/read/${user.id}`, { method: 'PUT' });
+        loadStudentNotifications();
+    };
+}
+
+loadStudentNotifications();
 loadStudentProfile();
 
 loadSchedules();

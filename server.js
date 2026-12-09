@@ -454,6 +454,100 @@ app.put('/api/student-clearance/:userId', async (req, res) => {
     }
 });
 
+// Update Full Student Profile (Academic + Medical/Emergency, no section)
+app.put('/api/student-profile/:userId', async (req, res) => {
+    const { program, year_level, blood_type, allergies, emergency_contact_fullname, emergency_contact_number } = req.body;
+    try {
+        const result = await pool.query(`
+            UPDATE dbo_users
+            SET program = COALESCE($1, program),
+                year_level = COALESCE($2, year_level),
+                blood_type = $3,
+                allergies = $4,
+                emergency_contact_fullname = $5,
+                emergency_contact_number = $6
+            WHERE user_id = $7
+            RETURNING pup_id_number, program, year_level, blood_type, allergies, emergency_contact_fullname, emergency_contact_number;
+        `, [
+            program || 'Unspecified',
+            year_level || '1st Year',
+            blood_type || null,
+            allergies || null,
+            emergency_contact_fullname || null,
+            emergency_contact_number || null,
+            req.params.userId
+        ]);
+        res.json({ message: 'Academic and medical profile updated!', profile: result.rows[0] });
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+// Get Student Notifications + Clinic Announcements
+app.get('/api/student-notifications/:userId', async (req, res) => {
+    try {
+        const notifs = await pool.query(`
+            SELECT * FROM dbo_notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT 20;
+        `, [req.params.userId]);
+        const announcements = await pool.query(`
+            SELECT an.*, ad.admin_firstname, ad.admin_lastname, ad.admin_role
+            FROM dbo_announcements an
+            JOIN dbo_admin ad ON an.admin_id = ad.admin_id
+            ORDER BY an.created_at DESC LIMIT 10;
+        `);
+        res.json({ notifications: notifs.rows, announcements: announcements.rows });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Mark Student Notifications as Read
+app.put('/api/student-notifications/read/:userId', async (req, res) => {
+    try {
+        await pool.query('UPDATE dbo_notifications SET is_read = TRUE WHERE user_id = $1;', [req.params.userId]);
+        res.json({ message: 'Notifications marked as read.' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// Staff Post or Delete Clinic Announcements
+app.get('/api/announcements', async (req, res) => {
+    try {
+        const result = await pool.query(`
+            SELECT an.*, ad.admin_firstname, ad.admin_lastname, ad.admin_role
+            FROM dbo_announcements an JOIN dbo_admin ad ON an.admin_id = ad.admin_id
+            ORDER BY an.created_at DESC;
+        `);
+        res.json(result.rows);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+app.post('/api/announcements', async (req, res) => {
+    const { admin_id, title, message, tag } = req.body;
+    try {
+        const result = await pool.query(`
+            INSERT INTO dbo_announcements (admin_id, title, message, tag)
+            VALUES ($1, $2, $3, $4) RETURNING *;
+        `, [admin_id, title, message, tag || 'General Advisory']);
+        res.status(201).json(result.rows[0]);
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+app.delete('/api/announcements/:id', async (req, res) => {
+    try {
+        await pool.query('DELETE FROM dbo_announcements WHERE announcement_id = $1;', [req.params.id]);
+        res.json({ message: 'Announcement removed.' });
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
+
 app.listen(process.env.PORT, () => {
     console.log(`Server running at http://localhost:${process.env.PORT}`);
 });

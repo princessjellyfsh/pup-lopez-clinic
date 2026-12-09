@@ -105,6 +105,69 @@ input:focus, select:focus, textarea:focus {
     box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.12) !important;
 }
 
+/* Unified Status Pills, Notification Badges & Modern Dashboard Polish */
+.status-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+.status-Pending   { background: #fff3cd; color: #856404; }
+.status-Confirmed { background: #d4edda; color: #155724; }
+.status-Completed { background: #cce5ff; color: #004085; }
+.status-Cancelled { background: #f8d7da; color: #721c24; }
+
+.notif-badge {
+    background: #ffd700;
+    color: #800000;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+}
+
+.notif-item {
+    padding: 0.75rem 0.9rem;
+    border-radius: 8px;
+    border: 1px solid #e6e6e6;
+    margin-bottom: 0.6rem;
+    background: #ffffff;
+}
+.notif-item.unread {
+    border-left: 4px solid #800000;
+    background: #fff9f9;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.25rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 1.75rem 1rem;
+    color: #777;
+    font-size: 0.92rem;
+    background: #fafafa;
+    border-radius: 8px;
+    border: 1px dashed #ddd;
+}
+
+.profile-subgrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem;
+}
+@media (max-width: 768px) {
+    .profile-subgrid { grid-template-columns: 1fr; }
+}
+
+
 
 /* Native App-Style Mobile Layout (<= 768px) */
 @media (max-width: 768px) {

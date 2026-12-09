@@ -864,5 +864,52 @@ window.exportTableToCSV = (tableId, filename) => {
     link.click();
 };
 
+async function loadAdminAnnouncements() {
+    const listEl = document.getElementById('adminAnnouncementsList');
+    if (!listEl) return;
+    const res = await fetch('/api/announcements');
+    const anns = await res.json();
+    listEl.innerHTML = anns.length
+        ? anns.map(a => `
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0.85rem; border:1px solid #e6e6e6; border-left:4px solid #800000; border-radius:6px; margin-bottom:0.5rem;">
+                <div>
+                    <span class="status-pill status-Pending">${a.tag}</span>
+                    <strong style="margin-left:6px;">${a.title}</strong>
+                    <p style="font-size:0.85rem; color:#444; margin:4px 0 0 0;">${a.message}</p>
+                </div>
+                <button class="btn-sm btn-red" onclick="deleteAnnouncement(${a.announcement_id})">Delete</button>
+            </div>
+        `).join('')
+        : '<div class="empty-state">No active clinic announcements.</div>';
+}
+
+window.deleteAnnouncement = async (id) => {
+    await fetch(`/api/announcements/${id}`, { method: 'DELETE' });
+    loadAdminAnnouncements();
+};
+
+const annForm = document.getElementById('announcementForm');
+if (annForm) {
+    annForm.onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch('/api/announcements', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                admin_id: staff.id,
+                title: document.getElementById('annTitle').value,
+                tag: document.getElementById('annTag').value,
+                message: document.getElementById('annMessage').value
+            })
+        });
+        if (res.ok) {
+            annForm.reset();
+            loadAdminAnnouncements();
+        }
+    };
+}
+loadAdminAnnouncements();
+
+
 
 loadAllData();
