@@ -670,8 +670,12 @@
 
     <script src="student.js"></script>
 
-    <script src="https://unpkg.com"></script>
-<script>lucide.createIcons();</script>
+    <script src="https://jsdelivr.net"></script>
+<script>
+    if (window.lucide) {
+        window.lucide.createIcons();
+    }
+</script>
 </body>
 
 </html>
