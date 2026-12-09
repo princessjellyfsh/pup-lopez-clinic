@@ -342,12 +342,16 @@
                 </div>
             </div>
             <nav class="nav-links">
-                <button class="nav-btn active" data-target="sec-overview">Overview</button>
-                <button class="nav-btn" data-target="sec-calendar">Appointments & Schedule</button>
-                <button class="nav-btn" data-target="sec-records">Consultation & Records</button>
-                <button class="nav-btn" data-target="sec-students">Student Lookup</button>
-                <button class="nav-btn" data-target="sec-audit">Audit Logs</button>
+                <button class="nav-btn active" data-target="sec-overview"><i data-lucide="layout-dashboard"></i>
+                    Overview</button>
+                <button class="nav-btn" data-target="sec-calendar"><i data-lucide="calendar-days"></i> Appointments &
+                    Schedule</button>
+                <button class="nav-btn" data-target="sec-records"><i data-lucide="stethoscope"></i> Consultation &
+                    Records</button>
+                <button class="nav-btn" data-target="sec-students"><i data-lucide="users"></i> Student Lookup</button>
+                <button class="nav-btn" data-target="sec-audit"><i data-lucide="shield-check"></i> Audit Logs</button>
             </nav>
+
         </div>
         <div class="sidebar-footer">
             <strong id="staffNameLabel">Clinic Staff</strong><br>
@@ -361,8 +365,18 @@
         <section id="sec-overview">
             <div class="page-header">
                 <h1>Dashboard Overview</h1>
-                <button class="btn-primary" onclick="switchTab('sec-calendar')">Open Appointments Calendar →</button>
+                <div style="display:flex; gap:0.6rem; align-items:center;">
+                    <button class="bell-btn"
+                        onclick="document.getElementById('adminNotifsList').scrollIntoView({ behavior: 'smooth' })"
+                        title="Booking Alerts">
+                        <i data-lucide="bell"></i>
+                        <span id="adminNotifBadge" class="bell-count hidden">0</span>
+                    </button>
+                    <button class="btn-primary" onclick="switchTab('sec-calendar')">Open Appointments Calendar
+                        →</button>
+                </div>
             </div>
+
             <div class="stats-grid">
                 <div class="stat-box">
                     <h3>Today's Appointments</h3>
@@ -452,9 +466,8 @@
             </div>
             <div class="card">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem;">
-                    <h2 style="color:#800000; margin:0;">
-                        Booking Alerts & Notifications <span id="adminNotifBadge" class="notif-badge hidden">0</span>
-                    </h2>
+                    <h2 style="color:#800000; margin:0;">Booking Alerts & Notifications</h2>
+
                     <button type="button" class="btn-sm" style="background:#800000;" id="adminMarkReadBtn">Mark All
                         Read</button>
                 </div>
@@ -751,6 +764,10 @@
     </div>
 
     <script src="admin.js"></script>
+
+    <script src="https://unpkg.com"></script>
+    <script>lucide.createIcons();</script>
+
 </body>
 
 </html>

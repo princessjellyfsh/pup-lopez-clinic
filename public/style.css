@@ -158,6 +158,13 @@ input:focus, select:focus, textarea:focus {
     border: 1px dashed #ddd;
 }
 
+.nav-btn { display: flex; align-items: center; gap: 10px; }
+.nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+.bell-btn { position: relative; background: white; border: 1px solid #ddd; border-radius: 50%; width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #800000; box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+.bell-btn:hover { background: #fff5f5; }
+.bell-count { position: absolute; top: -4px; right: -4px; background: #dc3545; color: white; font-size: 0.7rem; font-weight: 800; padding: 2px 6px; border-radius: 999px; }
+
+
 .profile-subgrid {
     display: grid;
     grid-template-columns: 1fr 1fr;
