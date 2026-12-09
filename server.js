@@ -49,7 +49,7 @@ app.post('/api/register', async (req, res) => {
                 user_email, password_hash, allergies, emergency_contact_fullname, emergency_contact_number
             )
             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
-            RETUR user_id, pup_id_number, user_firstname, user_lastname, program, year_level, user_email;
+            RETURNING user_id, pup_id_number, user_firstname, user_lastname, program, year_level, user_email;
         `, [
             pup_id_number, user_firstname, user_midname || null, user_lastname,
             program || 'Unspecified', year_level || '1st Year', blood_type || null,
