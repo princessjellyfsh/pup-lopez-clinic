@@ -685,5 +685,33 @@ window.filterClinicalRecords = () => {
     });
 };
 
+window.filterCaseTrends = () => {
+    const tbody = document.getElementById('trendsBody');
+    const monthSelect = document.getElementById('trendMonthFilter');
+    const catSelect = document.getElementById('trendCategoryFilter');
+    if (!tbody || !monthSelect || !catSelect) return;
+
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    // Auto-fill unique months into the dropdown
+    if (monthSelect.options.length === 1 && rows.length > 0) {
+        const months = [...new Set(rows.map(r => r.cells[0]?.textContent.trim()).filter(Boolean))];
+        months.forEach(m => {
+            monthSelect.innerHTML += `<option value="${m}">${m}</option>`;
+        });
+    }
+
+    const selectedMonth = monthSelect.value;
+    const selectedCat = catSelect.value.toLowerCase();
+
+    rows.forEach(row => {
+        const rowMonth = row.cells[0]?.textContent.trim() || '';
+        const rowCat = (row.cells[1]?.textContent || '').toLowerCase();
+        const matchMonth = !selectedMonth || rowMonth === selectedMonth;
+        const matchCat = !selectedCat || rowCat.includes(selectedCat);
+        row.style.display = (matchMonth && matchCat) ? '' : 'none';
+    });
+};
+
 
 loadAllData();
