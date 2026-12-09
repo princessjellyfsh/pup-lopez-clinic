@@ -410,5 +410,45 @@ document.getElementById('bookingForm').onsubmit = async (e) => {
     }
 };
 
+// Load & Save Student Emergency & Allergy Profile
+async function loadStudentProfile() {
+    const form = document.getElementById('studentProfileForm');
+    if (!form) return;
+
+    try {
+        const res = await fetch(`/api/student-records/${user.id}`);
+        const data = await res.json();
+        if (data.profile) {
+            document.getElementById('profBloodType').value = data.profile.blood_type || '';
+            document.getElementById('profAllergies').value = data.profile.allergies || '';
+            document.getElementById('profEmergencyName').value = data.profile.emergency_contact_fullname || '';
+            document.getElementById('profEmergencyPhone').value = data.profile.emergency_contact_number || '';
+        }
+    } catch (err) {
+        console.error('Profile load error:', err);
+    }
+
+    form.onsubmit = async (e) => {
+        e.preventDefault();
+        const res = await fetch(`/api/student-profile/${user.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                blood_type: document.getElementById('profBloodType').value,
+                allergies: document.getElementById('profAllergies').value,
+                emergency_contact_fullname: document.getElementById('profEmergencyName').value,
+                emergency_contact_number: document.getElementById('profEmergencyPhone').value
+            })
+        });
+        const result = await res.json();
+        if (res.ok) {
+            alert(result.message);
+        } else {
+            alert(result.error || 'Failed to update profile.');
+        }
+    };
+}
+loadStudentProfile();
+
 loadSchedules();
 loadStudentRecords();

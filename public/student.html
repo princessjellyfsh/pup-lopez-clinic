@@ -330,7 +330,7 @@
 </head>
 
 <body>
-        <aside class="sidebar">
+    <aside class="sidebar">
         <div>
             <div class="sidebar-brand" style="display:flex; align-items:center; gap:10px;">
                 <img src="pup_logo.webp" alt="PUP Logo"
@@ -347,7 +347,7 @@
                 <button class="nav-btn" data-target="sec-health">My Health Records</button>
             </nav>
         </div>
-                <div class="sidebar-footer">
+        <div class="sidebar-footer">
             <strong id="studentNameLabel">Student Name</strong><br>
             <span>Student</span>
             <button class="btn-logout" id="logoutBtn">Logout</button>
@@ -383,6 +383,48 @@
                     <div class="num" id="stuStatNextDate" style="font-size:1.15rem;">None</div>
                 </div>
             </div>
+
+            <div class="card" style="margin-top: 1.5rem;">
+                <h2 style="color: #800000; margin-bottom: 0.4rem;">My Emergency & Allergy Profile</h2>
+                <p style="font-size: 0.88rem; color: #555; margin-bottom: 1rem;">Keep your allergy and emergency contact
+                    details up to date for clinic safety.</p>
+                <form id="studentProfileForm"
+                    style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;">
+                    <div>
+                        <label style="font-size: 0.82rem; font-weight: bold;">Blood Type</label>
+                        <select id="profBloodType"
+                            style="width: 100%; padding: 0.65rem; border: 1px solid #bbb; border-radius: 4px; background: white;">
+                            <option value="">-- Not Specified --</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size: 0.82rem; font-weight: bold;">Known Allergies</label>
+                        <input type="text" id="profAllergies" placeholder="e.g., Penicillin, Seafood, or None"
+                            style="width: 100%;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.82rem; font-weight: bold;">Emergency Contact Name</label>
+                        <input type="text" id="profEmergencyName" placeholder="Full Name" style="width: 100%;">
+                    </div>
+                    <div>
+                        <label style="font-size: 0.82rem; font-weight: bold;">Emergency Contact Number</label>
+                        <input type="text" id="profEmergencyPhone" placeholder="09XX-XXX-XXXX" style="width: 100%;">
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <button type="submit" class="btn-submit" style="width: auto; padding: 0.7rem 1.4rem;">Save
+                            Profile Updates</button>
+                    </div>
+                </form>
+            </div>
+
 
             <div class="grid-2">
                 <div class="card">

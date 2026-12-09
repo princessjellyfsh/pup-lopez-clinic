@@ -11,16 +11,16 @@ app.use(express.static('public'));
 
 const pool = process.env.DATABASE_URL
     ? new Pool({
-          connectionString: process.env.DATABASE_URL,
-          ssl: { rejectUnauthorized: false }
-      })
+        connectionString: process.env.DATABASE_URL,
+        ssl: { rejectUnauthorized: false }
+    })
     : new Pool({
-          user: process.env.DB_USER,
-          host: process.env.DB_HOST,
-          database: process.env.DB_NAME,
-          password: process.env.DB_PASSWORD,
-          port: process.env.DB_PORT,
-      });
+        user: process.env.DB_USER,
+        host: process.env.DB_HOST,
+        database: process.env.DB_NAME,
+        password: process.env.DB_PASSWORD,
+        port: process.env.DB_PORT,
+    });
 
 
 // 1. Test DB Connection
@@ -231,14 +231,42 @@ app.get('/api/student-records/:userId', async (req, res) => {
         `, [userId]);
 
         const profile = await pool.query(`
-            SELECT pup_id_number, program, year_level, blood_type, medical_clearance, dental_clearance
+            SELECT pup_id_number, program, year_level, blood_type, allergies,
+                   emergency_contact_fullname, emergency_contact_number
             FROM dbo_users WHERE user_id = $1;
         `, [userId]);
+
         res.json({ profile: profile.rows[0], appointments: appointments.rows, medical: medical.rows, dental: dental.rows });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
 });
+
+// Update Student Emergency & Allergy Profile
+app.put('/api/student-profile/:userId', async (req, res) => {
+    const { blood_type, allergies, emergency_contact_fullname, emergency_contact_number } = req.body;
+    try {
+        const result = await pool.query(`
+            UPDATE dbo_users
+            SET blood_type = $1,
+                allergies = $2,
+                emergency_contact_fullname = $3,
+                emergency_contact_number = $4
+            WHERE user_id = $5
+            RETURNING blood_type, allergies, emergency_contact_fullname, emergency_contact_number;
+        `, [
+            blood_type || null,
+            allergies || null,
+            emergency_contact_fullname || null,
+            emergency_contact_number || null,
+            req.params.userId
+        ]);
+        res.json({ message: 'Health & emergency profile updated!', profile: result.rows[0] });
+    } catch (err) {
+        res.status(400).json({ error: err.message });
+    }
+});
+
 
 // 9. Staff Schedule Management (Single, Bulk & Delete)
 app.post('/api/staff-schedules', async (req, res) => {
