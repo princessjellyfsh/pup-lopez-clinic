@@ -93,7 +93,7 @@ function resetDateSelection() {
 function renderStudentCalendar() {
     const year = stuCalDate.getFullYear();
     const month = stuCalDate.getMonth();
-    const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     document.getElementById('stuCalTitle').textContent = `${monthNames[month]} ${year}`;
 
     const selectedAdminId = Number(document.getElementById('staffSelect').value);
@@ -228,11 +228,11 @@ async function loadStudentRecords() {
     const ovApptBody = document.getElementById('overviewApptBody');
     ovApptBody.innerHTML = upcomingList.length ? '' : '<tr><td colspan="3">No upcoming appointments.</td></tr>';
     upcomingList.slice(0, 4).forEach(a => {
-        ovApptBody.innerHTML += `<tr><td>${a.formatted_date} (${a.start_time.slice(0,5)})</td><td>${a.service_type}</td><td><span class="status-pill status-${a.status}">${a.status}</span></td></tr>`;
+        ovApptBody.innerHTML += `<tr><td>${a.formatted_date} (${a.start_time.slice(0, 5)})</td><td>${a.service_type}</td><td><span class="status-pill status-${a.status}">${a.status}</span></td></tr>`;
     });
 
     // Combine Medical & Dental into One Chronological List
-        // Combine Medical & Dental into One Chronological List
+    // Combine Medical & Dental into One Chronological List
     const medFormatted = data.medical.map(m => {
         const vitals = [];
         if (m.blood_pressure) vitals.push(`BP: ${m.blood_pressure}`);
@@ -306,7 +306,7 @@ function renderMyAppointmentsTable() {
     const tbody = document.getElementById('apptTableBody');
     tbody.innerHTML = filtered.length ? '' : `<tr><td colspan="7">No ${currentApptFilter.toLowerCase()} appointments.</td></tr>`;
 
-        filtered.forEach(a => {
+    filtered.forEach(a => {
         const cancelBtn = currentApptFilter === 'Upcoming'
             ? `<button class="btn-sm btn-red" onclick="cancelStudentAppt(${a.appointment_id})">Cancel</button>` : '-';
 
@@ -323,7 +323,7 @@ function renderMyAppointmentsTable() {
         tbody.innerHTML += `
             <tr>
                 <td>${a.formatted_date}</td>
-                <td>${a.start_time.slice(0,5)} - ${a.end_time.slice(0,5)}</td>
+                <td>${a.start_time.slice(0, 5)} - ${a.end_time.slice(0, 5)}</td>
                 <td>${a.service_type}</td>
                 <td>${a.admin_role} ${a.admin_lastname}</td>
                 <td><strong>${a.status}</strong></td>
@@ -400,7 +400,7 @@ document.getElementById('bookingForm').onsubmit = async (e) => {
     });
     const data = await res.json();
 
-        if (res.ok) {
+    if (res.ok) {
         msg.style.color = 'green';
         msg.textContent = 'Appointment booked successfully!';
         setTimeout(() => { msg.textContent = ''; }, 4000); // Clears message after 4 seconds
@@ -410,7 +410,7 @@ document.getElementById('bookingForm').onsubmit = async (e) => {
         renderStudentCalendar();
         loadStudentRecords();
     }
- else {
+    else {
         msg.style.color = 'red';
         msg.textContent = data.error;
     }
@@ -469,6 +469,36 @@ async function loadStudentNotifications() {
     } catch (err) {
         console.error('Notification load error:', err);
     }
+
+    // Load Clinic Announcements directly so they always display on Overview & Bell screen
+    async function loadClinicAnnouncements() {
+        try {
+            const res = await fetch('/api/announcements');
+            const announcements = await res.json();
+            const html = announcements.length
+                ? announcements.map(a => `
+                <div class="notif-item" style="border-left:4px solid #ffd700;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <span class="status-pill status-Pending">${a.tag}</span>
+                        <small style="color:#777;">${new Date(a.created_at).toLocaleDateString()}</small>
+                    </div>
+                    <strong style="display:block; color:#222; margin:4px 0;">${a.title}</strong>
+                    <p style="font-size:0.88rem; color:#444; margin:0 0 6px 0;">${a.message}</p>
+                    <small style="color:#777;">Posted by ${a.admin_role} ${a.admin_firstname} ${a.admin_lastname}</small>
+                </div>
+            `).join('')
+                : '<div class="empty-state">No clinic announcements posted at the moment.</div>';
+
+            const ovBox = document.getElementById('overviewAnnouncementsList');
+            const modalBox = document.getElementById('clinicAnnouncementsList');
+            if (ovBox) ovBox.innerHTML = html;
+            if (modalBox) modalBox.innerHTML = html;
+        } catch (err) {
+            console.error('Announcements load error:', err);
+        }
+    }
+    loadClinicAnnouncements();
+
 }
 
 const markReadBtn = document.getElementById('markAllReadBtn');
